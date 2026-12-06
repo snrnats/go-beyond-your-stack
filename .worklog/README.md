@@ -54,6 +54,19 @@ Copy the block below once per decision.
 - **Choice:** drop it. A skill relates to other skills in only two ways: a *prerequisite* (needs skill X at level N or higher) and a *transfer* (knowing X makes Y cheaper to learn, partial or strong).
 - **Why:** `parent_id` mixes several meanings: "built on" (Next.js → Node.js), "category" (Bootstrap → CSS, Jira → Project Management) and "tool for" (Jest → JavaScript). Gap analysis, path order and "what to skip" all come from prerequisites and transfers, so nothing needs the hierarchy, and keeping it invites guessing levels from it. Trade-off: no ready-made grouping for browsing skills. If we need that, we add a presentation-only category tag that the logic never reads.
 - **Agent's role:** I asked the agent to build an example graph from the source list. It kept `parent_id` as `categoryId` and pointed out that the field mixes meanings. I then asked whether we need it at all, agreed with its recommendation to drop it, and had it remove the field from `docs/example-skill-graph.json`.
+- **Commits:** 232e7569567f09f81a613aedfbf26181b40debe4
+- **Looking back:**
+
+### D2. Refine the vague hackathon service description into a spec and glossary first, and choose an AI feature that provides real user value
+
+- **When:** day 3
+- **Area:** product design
+- **Context:** the hackathon description of the "Go Beyond Your Stack" service was vague. It also suggested "an agent that argues with you about the order of the steps" as an AI feature, but provided no details on how it should work.
+- **Options considered:** start coding and let the design emerge, or refine the requirements first. For the AI feature, either implement an agent that argues about the order of the steps or choose a different feature that delivers real value to users.
+- **Choice:** explored alternative AI feature ideas using /product-management:brainstorm (Claude plugin) and chose the Proof-of-Skill Checker. It's an optional, AI-generated and AI-graded assessment for a single Skill Increment. The code determines the verdict and validates the evidence. A passing result verifies the skill level and completes the remaining steps. The feature also continues to work when the LLM fails.
+Then, I refined the product spec through a structured interview (/grill-with-docs). The result was a single, stack-agnostic spec, docs/specs/core-capabilities.md, covering rules, edge cases, acceptance criteria, and a draft API, plus GLOSSARY.md.
+- **Why:** implementation is relatively easy with coding agents today. The hackathon service description was too vague to implement reliably. Refining the glossary and requirements was the best investment in building a service I could control, rather than letting a coding agent make product decisions for me.
+- **Agent's role:** the agent conducted the interview, proposed a default answer for each question, and wrote the spec and glossary. I chose the Proof-of-Skill Checker over the originally suggested feature and overrode many of the agent's default answers.
 - **Commits:**
 - **Looking back:**
 
