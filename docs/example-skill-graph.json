@@ -1,0 +1,1049 @@
+{
+  "version": "example-1",
+  "levels": {
+    "0": "None",
+    "1": "Aware",
+    "2": "Working",
+    "3": "Proficient",
+    "4": "Expert"
+  },
+  "nodes": [
+    {
+      "id": 92,
+      "name": "SQL"
+    },
+    {
+      "id": 7,
+      "name": "JavaScript"
+    },
+    {
+      "id": 75,
+      "name": "Python"
+    },
+    {
+      "id": 14,
+      "name": "PostgreSQL"
+    },
+    {
+      "id": 26,
+      "name": "TypeScript"
+    },
+    {
+      "id": 33,
+      "name": "Node.js"
+    },
+    {
+      "id": 17,
+      "name": "AWS"
+    },
+    {
+      "id": 5,
+      "name": "MySQL"
+    },
+    {
+      "id": 177,
+      "name": "DevOps"
+    },
+    {
+      "id": 13,
+      "name": "Docker"
+    },
+    {
+      "id": 233,
+      "name": "Git"
+    },
+    {
+      "id": 9,
+      "name": "React.js"
+    },
+    {
+      "id": 505,
+      "name": "NoSQL"
+    },
+    {
+      "id": 12,
+      "name": "MongoDB"
+    },
+    {
+      "id": 56,
+      "name": "Java"
+    },
+    {
+      "id": 1,
+      "name": "PHP"
+    },
+    {
+      "id": 113,
+      "name": "Next.js"
+    },
+    {
+      "id": 22,
+      "name": "CSS"
+    },
+    {
+      "id": 103,
+      "name": "Azure"
+    },
+    {
+      "id": 104,
+      "name": ".NET"
+    },
+    {
+      "id": 19,
+      "name": "Redis"
+    },
+    {
+      "id": 91,
+      "name": "C#"
+    },
+    {
+      "id": 386,
+      "name": "QA"
+    },
+    {
+      "id": 181,
+      "name": "Angular"
+    },
+    {
+      "id": 225,
+      "name": "Jira"
+    },
+    {
+      "id": 60,
+      "name": "Project Management"
+    },
+    {
+      "id": 88,
+      "name": "Kubernetes"
+    },
+    {
+      "id": 4,
+      "name": "Laravel"
+    },
+    {
+      "id": 10,
+      "name": "Vue.js"
+    },
+    {
+      "id": 78,
+      "name": "Design"
+    },
+    {
+      "id": 21,
+      "name": "HTML"
+    },
+    {
+      "id": 41,
+      "name": "React Native"
+    },
+    {
+      "id": 204,
+      "name": "Linux"
+    },
+    {
+      "id": 388,
+      "name": "Mobile"
+    },
+    {
+      "id": 1183,
+      "name": "GitHub Actions"
+    },
+    {
+      "id": 1336,
+      "name": "AI"
+    },
+    {
+      "id": 133,
+      "name": "Google Cloud"
+    },
+    {
+      "id": 430,
+      "name": "FastAPI"
+    },
+    {
+      "id": 72,
+      "name": "Jenkins"
+    },
+    {
+      "id": 315,
+      "name": "Data Analytics"
+    },
+    {
+      "id": 70,
+      "name": "GraphQL"
+    },
+    {
+      "id": 24,
+      "name": "Bootstrap"
+    },
+    {
+      "id": 74,
+      "name": "Postman"
+    },
+    {
+      "id": 57,
+      "name": "Django"
+    },
+    {
+      "id": 414,
+      "name": "Automation Testing"
+    },
+    {
+      "id": 80,
+      "name": "Spring Boot"
+    },
+    {
+      "id": 152,
+      "name": "Terraform"
+    },
+    {
+      "id": 277,
+      "name": "SQLite"
+    },
+    {
+      "id": 139,
+      "name": "Firebase"
+    },
+    {
+      "id": 118,
+      "name": "Figma"
+    },
+    {
+      "id": 49,
+      "name": "Express.js"
+    },
+    {
+      "id": 221,
+      "name": "API"
+    },
+    {
+      "id": 93,
+      "name": "Oracle"
+    },
+    {
+      "id": 179,
+      "name": "Data Engineering"
+    },
+    {
+      "id": 71,
+      "name": "Microservices"
+    },
+    {
+      "id": 521,
+      "name": "Playwright"
+    },
+    {
+      "id": 90,
+      "name": "C++"
+    },
+    {
+      "id": 377,
+      "name": "REST API"
+    },
+    {
+      "id": 452,
+      "name": "Jest"
+    },
+    {
+      "id": 186,
+      "name": "Dart"
+    },
+    {
+      "id": 42,
+      "name": "Flutter"
+    },
+    {
+      "id": 110,
+      "name": "Android"
+    },
+    {
+      "id": 385,
+      "name": "Machine Learning"
+    },
+    {
+      "id": 749,
+      "name": "Microsoft Power Platform"
+    },
+    {
+      "id": 238,
+      "name": "RabbitMQ"
+    },
+    {
+      "id": 1491,
+      "name": "Azure DevOps"
+    },
+    {
+      "id": 23,
+      "name": "jQuery"
+    },
+    {
+      "id": 173,
+      "name": "Pandas"
+    },
+    {
+      "id": 68,
+      "name": "MSSQL"
+    },
+    {
+      "id": 150,
+      "name": "Selenium"
+    },
+    {
+      "id": 134,
+      "name": "Grafana"
+    },
+    {
+      "id": 129,
+      "name": "Tailwind"
+    },
+    {
+      "id": 232,
+      "name": "Scrum"
+    },
+    {
+      "id": 53,
+      "name": "WordPress"
+    },
+    {
+      "id": 1628,
+      "name": "Claude Code"
+    },
+    {
+      "id": 52,
+      "name": "Golang"
+    },
+    {
+      "id": 97,
+      "name": "Bash"
+    },
+    {
+      "id": 111,
+      "name": "iOS"
+    },
+    {
+      "id": 96,
+      "name": "AWS S3"
+    },
+    {
+      "id": 1159,
+      "name": "Vite"
+    },
+    {
+      "id": 167,
+      "name": "NumPy"
+    },
+    {
+      "id": 58,
+      "name": "Flask"
+    },
+    {
+      "id": 130,
+      "name": "Microsoft Power BI"
+    },
+    {
+      "id": 612,
+      "name": "LangChain"
+    },
+    {
+      "id": 124,
+      "name": "Kotlin"
+    },
+    {
+      "id": 378,
+      "name": "Cypress"
+    },
+    {
+      "id": 95,
+      "name": "AWS Lambda"
+    },
+    {
+      "id": 1285,
+      "name": "GitLab"
+    },
+    {
+      "id": 231,
+      "name": "Agile"
+    },
+    {
+      "id": 743,
+      "name": "MS 365"
+    },
+    {
+      "id": 1203,
+      "name": "JWT"
+    },
+    {
+      "id": 256,
+      "name": "JSON"
+    },
+    {
+      "id": 559,
+      "name": "Prompt Engineering"
+    },
+    {
+      "id": 1574,
+      "name": "AI Engineering"
+    },
+    {
+      "id": 1319,
+      "name": "RAG"
+    },
+    {
+      "id": 558,
+      "name": "OpenAI API"
+    },
+    {
+      "id": 1226,
+      "name": "GitHub Copilot"
+    },
+    {
+      "id": 163,
+      "name": "Nest.js"
+    },
+    {
+      "id": 454,
+      "name": "Tableau"
+    },
+    {
+      "id": 156,
+      "name": ".NET Core"
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": 26,
+      "requires": 7,
+      "minLevel": 2,
+      "_": "TypeScript needs JavaScript"
+    },
+    {
+      "skill": 33,
+      "requires": 7,
+      "minLevel": 2,
+      "_": "Node.js needs JavaScript"
+    },
+    {
+      "skill": 9,
+      "requires": 7,
+      "minLevel": 2,
+      "_": "React.js needs JavaScript"
+    },
+    {
+      "skill": 9,
+      "requires": 21,
+      "minLevel": 2,
+      "_": "React.js needs HTML"
+    },
+    {
+      "skill": 9,
+      "requires": 22,
+      "minLevel": 2,
+      "_": "React.js needs CSS"
+    },
+    {
+      "skill": 10,
+      "requires": 7,
+      "minLevel": 2,
+      "_": "Vue.js needs JavaScript"
+    },
+    {
+      "skill": 181,
+      "requires": 26,
+      "minLevel": 2,
+      "_": "Angular needs TypeScript"
+    },
+    {
+      "skill": 113,
+      "requires": 9,
+      "minLevel": 2,
+      "_": "Next.js needs React.js"
+    },
+    {
+      "skill": 113,
+      "requires": 33,
+      "minLevel": 1,
+      "_": "Next.js needs Node.js"
+    },
+    {
+      "skill": 49,
+      "requires": 33,
+      "minLevel": 2,
+      "_": "Express.js needs Node.js"
+    },
+    {
+      "skill": 163,
+      "requires": 26,
+      "minLevel": 2,
+      "_": "Nest.js needs TypeScript"
+    },
+    {
+      "skill": 163,
+      "requires": 49,
+      "minLevel": 1,
+      "_": "Nest.js needs Express.js"
+    },
+    {
+      "skill": 41,
+      "requires": 9,
+      "minLevel": 2,
+      "_": "React Native needs React.js"
+    },
+    {
+      "skill": 452,
+      "requires": 7,
+      "minLevel": 2,
+      "_": "Jest needs JavaScript"
+    },
+    {
+      "skill": 378,
+      "requires": 7,
+      "minLevel": 2,
+      "_": "Cypress needs JavaScript"
+    },
+    {
+      "skill": 23,
+      "requires": 7,
+      "minLevel": 1,
+      "_": "jQuery needs JavaScript"
+    },
+    {
+      "skill": 24,
+      "requires": 22,
+      "minLevel": 1,
+      "_": "Bootstrap needs CSS"
+    },
+    {
+      "skill": 129,
+      "requires": 22,
+      "minLevel": 2,
+      "_": "Tailwind needs CSS"
+    },
+    {
+      "skill": 1159,
+      "requires": 7,
+      "minLevel": 1,
+      "_": "Vite needs JavaScript"
+    },
+    {
+      "skill": 14,
+      "requires": 92,
+      "minLevel": 2,
+      "_": "PostgreSQL needs SQL"
+    },
+    {
+      "skill": 5,
+      "requires": 92,
+      "minLevel": 2,
+      "_": "MySQL needs SQL"
+    },
+    {
+      "skill": 68,
+      "requires": 92,
+      "minLevel": 2,
+      "_": "MSSQL needs SQL"
+    },
+    {
+      "skill": 93,
+      "requires": 92,
+      "minLevel": 2,
+      "_": "Oracle needs SQL"
+    },
+    {
+      "skill": 277,
+      "requires": 92,
+      "minLevel": 1,
+      "_": "SQLite needs SQL"
+    },
+    {
+      "skill": 12,
+      "requires": 505,
+      "minLevel": 1,
+      "_": "MongoDB needs NoSQL"
+    },
+    {
+      "skill": 57,
+      "requires": 75,
+      "minLevel": 2,
+      "_": "Django needs Python"
+    },
+    {
+      "skill": 58,
+      "requires": 75,
+      "minLevel": 2,
+      "_": "Flask needs Python"
+    },
+    {
+      "skill": 430,
+      "requires": 75,
+      "minLevel": 2,
+      "_": "FastAPI needs Python"
+    },
+    {
+      "skill": 430,
+      "requires": 377,
+      "minLevel": 1,
+      "_": "FastAPI needs REST API"
+    },
+    {
+      "skill": 173,
+      "requires": 167,
+      "minLevel": 1,
+      "_": "Pandas needs NumPy"
+    },
+    {
+      "skill": 167,
+      "requires": 75,
+      "minLevel": 2,
+      "_": "NumPy needs Python"
+    },
+    {
+      "skill": 612,
+      "requires": 75,
+      "minLevel": 2,
+      "_": "LangChain needs Python"
+    },
+    {
+      "skill": 612,
+      "requires": 558,
+      "minLevel": 1,
+      "_": "LangChain needs OpenAI API"
+    },
+    {
+      "skill": 1319,
+      "requires": 559,
+      "minLevel": 1,
+      "_": "RAG needs Prompt Engineering"
+    },
+    {
+      "skill": 80,
+      "requires": 56,
+      "minLevel": 2,
+      "_": "Spring Boot needs Java"
+    },
+    {
+      "skill": 4,
+      "requires": 1,
+      "minLevel": 2,
+      "_": "Laravel needs PHP"
+    },
+    {
+      "skill": 53,
+      "requires": 1,
+      "minLevel": 1,
+      "_": "WordPress needs PHP"
+    },
+    {
+      "skill": 91,
+      "requires": 104,
+      "minLevel": 1,
+      "_": "C# needs .NET"
+    },
+    {
+      "skill": 156,
+      "requires": 91,
+      "minLevel": 2,
+      "_": ".NET Core needs C#"
+    },
+    {
+      "skill": 124,
+      "requires": 56,
+      "minLevel": 1,
+      "_": "Kotlin needs Java"
+    },
+    {
+      "skill": 42,
+      "requires": 388,
+      "minLevel": 1,
+      "_": "Flutter needs Mobile"
+    },
+    {
+      "skill": 13,
+      "requires": 204,
+      "minLevel": 1,
+      "_": "Docker needs Linux"
+    },
+    {
+      "skill": 88,
+      "requires": 13,
+      "minLevel": 2,
+      "_": "Kubernetes needs Docker"
+    },
+    {
+      "skill": 152,
+      "requires": 17,
+      "minLevel": 1,
+      "_": "Terraform needs AWS"
+    },
+    {
+      "skill": 95,
+      "requires": 17,
+      "minLevel": 1,
+      "_": "AWS Lambda needs AWS"
+    },
+    {
+      "skill": 96,
+      "requires": 17,
+      "minLevel": 1,
+      "_": "AWS S3 needs AWS"
+    },
+    {
+      "skill": 1183,
+      "requires": 233,
+      "minLevel": 2,
+      "_": "GitHub Actions needs Git"
+    },
+    {
+      "skill": 1285,
+      "requires": 233,
+      "minLevel": 2,
+      "_": "GitLab needs Git"
+    },
+    {
+      "skill": 72,
+      "requires": 233,
+      "minLevel": 1,
+      "_": "Jenkins needs Git"
+    },
+    {
+      "skill": 1491,
+      "requires": 233,
+      "minLevel": 1,
+      "_": "Azure DevOps needs Git"
+    },
+    {
+      "skill": 97,
+      "requires": 204,
+      "minLevel": 1,
+      "_": "Bash needs Linux"
+    },
+    {
+      "skill": 377,
+      "requires": 221,
+      "minLevel": 1,
+      "_": "REST API needs API"
+    },
+    {
+      "skill": 70,
+      "requires": 221,
+      "minLevel": 1,
+      "_": "GraphQL needs API"
+    },
+    {
+      "skill": 1203,
+      "requires": 377,
+      "minLevel": 1,
+      "_": "JWT needs REST API"
+    },
+    {
+      "skill": 71,
+      "requires": 377,
+      "minLevel": 2,
+      "_": "Microservices needs REST API"
+    },
+    {
+      "skill": 71,
+      "requires": 13,
+      "minLevel": 2,
+      "_": "Microservices needs Docker"
+    },
+    {
+      "skill": 238,
+      "requires": 71,
+      "minLevel": 1,
+      "_": "RabbitMQ needs Microservices"
+    },
+    {
+      "skill": 521,
+      "requires": 414,
+      "minLevel": 1,
+      "_": "Playwright needs Automation Testing"
+    },
+    {
+      "skill": 150,
+      "requires": 414,
+      "minLevel": 1,
+      "_": "Selenium needs Automation Testing"
+    },
+    {
+      "skill": 414,
+      "requires": 386,
+      "minLevel": 1,
+      "_": "Automation Testing needs QA"
+    },
+    {
+      "skill": 74,
+      "requires": 377,
+      "minLevel": 1,
+      "_": "Postman needs REST API"
+    },
+    {
+      "skill": 385,
+      "requires": 75,
+      "minLevel": 2,
+      "_": "Machine Learning needs Python"
+    },
+    {
+      "skill": 385,
+      "requires": 167,
+      "minLevel": 2,
+      "_": "Machine Learning needs NumPy"
+    },
+    {
+      "skill": 1574,
+      "requires": 559,
+      "minLevel": 2,
+      "_": "AI Engineering needs Prompt Engineering"
+    },
+    {
+      "skill": 1574,
+      "requires": 558,
+      "minLevel": 2,
+      "_": "AI Engineering needs OpenAI API"
+    },
+    {
+      "skill": 134,
+      "requires": 177,
+      "minLevel": 1,
+      "_": "Grafana needs DevOps"
+    },
+    {
+      "skill": 232,
+      "requires": 231,
+      "minLevel": 1,
+      "_": "Scrum needs Agile"
+    }
+  ],
+  "transfers": [
+    {
+      "from": 7,
+      "to": 26,
+      "strength": "strong",
+      "reason": "Same runtime semantics; only the type system is new",
+      "_": "JavaScript -> TypeScript"
+    },
+    {
+      "from": 49,
+      "to": 163,
+      "strength": "partial",
+      "reason": "Same middleware/request model; DI and decorators are new",
+      "_": "Express.js -> Nest.js"
+    },
+    {
+      "from": 49,
+      "to": 430,
+      "strength": "partial",
+      "reason": "Routing and middleware concepts carry over",
+      "_": "Express.js -> FastAPI"
+    },
+    {
+      "from": 58,
+      "to": 430,
+      "strength": "strong",
+      "reason": "Near-identical decorator routing",
+      "_": "Flask -> FastAPI"
+    },
+    {
+      "from": 57,
+      "to": 4,
+      "strength": "partial",
+      "reason": "Both batteries-included MVC with ORM and migrations",
+      "_": "Django -> Laravel"
+    },
+    {
+      "from": 4,
+      "to": 57,
+      "strength": "partial",
+      "reason": "Both batteries-included MVC with ORM and migrations",
+      "_": "Laravel -> Django"
+    },
+    {
+      "from": 80,
+      "to": 156,
+      "strength": "partial",
+      "reason": "DI container, annotations/attributes, layered services",
+      "_": "Spring Boot -> .NET Core"
+    },
+    {
+      "from": 156,
+      "to": 80,
+      "strength": "partial",
+      "reason": "DI container, annotations/attributes, layered services",
+      "_": ".NET Core -> Spring Boot"
+    },
+    {
+      "from": 56,
+      "to": 91,
+      "strength": "strong",
+      "reason": "Near-identical syntax and OOP model",
+      "_": "Java -> C#"
+    },
+    {
+      "from": 91,
+      "to": 56,
+      "strength": "strong",
+      "reason": "Near-identical syntax and OOP model",
+      "_": "C# -> Java"
+    },
+    {
+      "from": 56,
+      "to": 124,
+      "strength": "strong",
+      "reason": "Same JVM and standard library",
+      "_": "Java -> Kotlin"
+    },
+    {
+      "from": 56,
+      "to": 52,
+      "strength": "partial",
+      "reason": "Static typing and compiled toolchain carry over; no classes or exceptions",
+      "_": "Java -> Golang"
+    },
+    {
+      "from": 75,
+      "to": 52,
+      "strength": "partial",
+      "reason": "Simple syntax carries over; static types and goroutines are new",
+      "_": "Python -> Golang"
+    },
+    {
+      "from": 90,
+      "to": 52,
+      "strength": "partial",
+      "reason": "Pointers and compilation carry over; GC and goroutines are new",
+      "_": "C++ -> Golang"
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "strength": "partial",
+      "reason": "Component and state model carry over",
+      "_": "React.js -> Vue.js"
+    },
+    {
+      "from": 9,
+      "to": 41,
+      "strength": "strong",
+      "reason": "Same components and hooks; native primitives are new",
+      "_": "React.js -> React Native"
+    },
+    {
+      "from": 10,
+      "to": 9,
+      "strength": "partial",
+      "reason": "Component and state model carry over",
+      "_": "Vue.js -> React.js"
+    },
+    {
+      "from": 181,
+      "to": 9,
+      "strength": "partial",
+      "reason": "Components carry over; RxJS/DI do not",
+      "_": "Angular -> React.js"
+    },
+    {
+      "from": 5,
+      "to": 14,
+      "strength": "strong",
+      "reason": "Same SQL dialect family",
+      "_": "MySQL -> PostgreSQL"
+    },
+    {
+      "from": 14,
+      "to": 5,
+      "strength": "strong",
+      "reason": "Same SQL dialect family",
+      "_": "PostgreSQL -> MySQL"
+    },
+    {
+      "from": 68,
+      "to": 14,
+      "strength": "partial",
+      "reason": "Core SQL carries over; T-SQL specifics do not",
+      "_": "MSSQL -> PostgreSQL"
+    },
+    {
+      "from": 93,
+      "to": 14,
+      "strength": "partial",
+      "reason": "PL/SQL is close to PL/pgSQL",
+      "_": "Oracle -> PostgreSQL"
+    },
+    {
+      "from": 150,
+      "to": 521,
+      "strength": "strong",
+      "reason": "Same browser automation concepts",
+      "_": "Selenium -> Playwright"
+    },
+    {
+      "from": 378,
+      "to": 521,
+      "strength": "strong",
+      "reason": "Same E2E testing concepts",
+      "_": "Cypress -> Playwright"
+    },
+    {
+      "from": 452,
+      "to": 378,
+      "strength": "partial",
+      "reason": "Assertion style carries over",
+      "_": "Jest -> Cypress"
+    },
+    {
+      "from": 1285,
+      "to": 1183,
+      "strength": "strong",
+      "reason": "YAML pipeline concepts are equivalent",
+      "_": "GitLab -> GitHub Actions"
+    },
+    {
+      "from": 72,
+      "to": 1183,
+      "strength": "partial",
+      "reason": "Pipeline stages carry over",
+      "_": "Jenkins -> GitHub Actions"
+    },
+    {
+      "from": 1491,
+      "to": 1183,
+      "strength": "strong",
+      "reason": "YAML pipelines are equivalent",
+      "_": "Azure DevOps -> GitHub Actions"
+    },
+    {
+      "from": 17,
+      "to": 133,
+      "strength": "partial",
+      "reason": "Cloud primitives map 1:1 under different names",
+      "_": "AWS -> Google Cloud"
+    },
+    {
+      "from": 17,
+      "to": 103,
+      "strength": "partial",
+      "reason": "Cloud primitives map 1:1 under different names",
+      "_": "AWS -> Azure"
+    },
+    {
+      "from": 454,
+      "to": 130,
+      "strength": "strong",
+      "reason": "Same BI modelling concepts",
+      "_": "Tableau -> Microsoft Power BI"
+    },
+    {
+      "from": 377,
+      "to": 70,
+      "strength": "partial",
+      "reason": "HTTP/API design carries over; schema and resolvers are new",
+      "_": "REST API -> GraphQL"
+    },
+    {
+      "from": 129,
+      "to": 24,
+      "strength": "partial",
+      "reason": "Utility classes overlap",
+      "_": "Tailwind -> Bootstrap"
+    }
+  ]
+}
