@@ -23,30 +23,10 @@ This is an **internal** API for skills, goals and AI-graded skill checks. It run
 - **Async.** Only question generation and **Skill Check** grading call the LLM. They return `202 Accepted`, and the client follows the resource they name. Every other call is synchronous.
 - **Updated path.** Every write that triggers a recalculation (C5, C9) returns the updated goal, with its gap and path (C11).
 - **Archived goals** are read-only. Writes to them are rejected.
+- **No idempotency keys.** Creating calls aren't protected against blind retries. A caller that retries after a lost response may repeat the operation, e.g. archive the goal the first call just created (P4) or abandon the skill check it opened (V8). A caller that isn't sure whether a call went through reads the state first.
 - **Still open** before anyone builds it: versioning, the `userId` format.
 
-### 2.1 Idempotency keys
-
-Creating calls that are expensive or have side effects on repeat take an `Idempotency-Key` header, following the IETF draft [The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/). Those endpoints are marked `idempotent` in §3:
-
-| Endpoint | What a blind retry would do |
-|---|---|
-| `POST /users/{userId}/goals` | archive the goal the first call just made (P4) |
-| `POST /users/{userId}/skill-checks` | abandon the skill check the first call opened and serve other questions (V8) |
-| `POST /users/{userId}/skill-checks/{checkId}/submit` | get `409 skill-check-closed` instead of the `202` the first call earned |
-| `POST /question-bank/generations` | start a second generation and pay for its LLM calls twice |
-
-- **Header.** The value is a Structured Field String, e.g. `Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"`. Clients should use a UUID v4. On these endpoints the header is required.
-- **Scope.** A key is unique per endpoint and, on user endpoints, per `userId`.
-- **Fingerprint.** The service stores a fingerprint of the request (method, path and body) with the key.
-- **Replay.** A repeated request with the same key and fingerprint returns the stored response, status and body, without doing the work again. Requests that fail validation (`400`, `422`) aren't stored, so a corrected request can reuse the key.
-- **Expiry.** Keys expire 24 hours after the first request. After that the key is unknown and the request is handled as new.
-- **Errors**, as Problem Details (§2.3):
-  - `400 idempotency-key-missing`: the header is absent or isn't a valid String.
-  - `422 idempotency-key-reused`: the key was already used with a different fingerprint.
-  - `409 idempotency-key-in-flight`: the first request with this key is still being processed. Retry later.
-
-### 2.2 Pagination
+### 2.1 Pagination
 
 Lists that grow without bound are paginated with an opaque cursor: `GET /users/{userId}/skill-checks` and `GET /question-bank/questions`, marked `paginated` in §3. Every other list is bounded by the Skill Graph or by one user's goals and is returned whole.
 
@@ -56,7 +36,7 @@ Lists that grow without bound are paginated with an opaque cursor: `GET /users/{
 - **Filters** (`skill`, `level`, `kind`) are part of the cursor. Sending a cursor with different filters, or a cursor that is malformed or expired, gives `400 invalid-cursor`.
 - **Totals** that don't depend on the page, such as the question counts per skill, level and kind, are returned with every page and cover the whole filtered set.
 
-### 2.3 Errors
+### 2.2 Errors
 
 Every error response is a Problem Details object as defined in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), with media type `application/problem+json`:
 
@@ -69,7 +49,7 @@ Every error response is a Problem Details object as defined in [RFC 9457](https:
 
 Statuses and problem codes:
 
-- `400` for a request that can't be read: malformed JSON, a missing or invalid header, an invalid query parameter or cursor.
+- `400` for a request that can't be read: malformed JSON, an invalid query parameter or cursor.
 - `404 not-found` for an unknown id inside a user's data (goal, step, skill check) or in the Skill Graph, and `404 no-active-goal` when `current` is used and the user has none.
 - `422 validation-failed` for a readable request with invalid content: unknown skill or template id, level out of range, the same skill twice in one bulk update, malformed `userId`. It carries an `errors` extension listing every problem found, not only the first: `[{detail, pointer}]` for the body, where `pointer` is a JSON Pointer such as `/2/level`, or `[{detail, parameter}]` for a path or query parameter.
 - `409` for a domain rule that refuses the change: `skip-limit` (C2), `step-obsolete` (C6), `goal-archived`, `not-in-path` (V5), `no-questions` (V6), `skill-check-closed` (answers already submitted, or the check was abandoned).
@@ -115,7 +95,7 @@ The user's active goal is not part of this slice. Read it from `GET /users/{user
 
 ```
 GET    /goal-templates                              Goal Templates with their Target Profiles      §1
-POST   /users/{userId}/goals                        {templateId} → new active goal; the old one is archived   idempotent · P4, C12
+POST   /users/{userId}/goals                        {templateId} → new active goal; the old one is archived   P4, C12
 GET    /users/{userId}/goals                        active and archived goals
 GET    /users/{userId}/goals/{goalId}               the goal with its gap and path (see below)     §3, §4
 
@@ -141,12 +121,12 @@ A goal holds its gap and its path together:
 Each resource here is one **Skill Check**: one sitting for one increment. The **Question Bank** endpoints are for operators only.
 
 ```
-POST   /users/{userId}/skill-checks                 {skill, level} → skill check + questions, no keys or rubrics   idempotent · V5–V8
-POST   /users/{userId}/skill-checks/{checkId}/submit   {answers} → 202; status "grading"          idempotent · V9–V12, V20
+POST   /users/{userId}/skill-checks                 {skill, level} → skill check + questions, no keys or rubrics   V5–V8
+POST   /users/{userId}/skill-checks/{checkId}/submit   {answers} → 202; status "grading"          V9–V12, V20
 GET    /users/{userId}/skill-checks/{checkId}       status, MC results, then criteria, score and verdict   V15–V17
 GET    /users/{userId}/skill-checks?skill=&level=&limit=&cursor=   history: date, score, verdict, status   paginated · History
 
-POST   /question-bank/generations                   {skill, level, mc, eb} → 202 {generationId}   operator · idempotent · V2, V3
+POST   /question-bank/generations                   {skill, level, mc, eb} → 202 {generationId}   operator · V2, V3
 GET    /question-bank/generations/{generationId}   status (running, done), then the report {requested, stored, rejected, errors}   operator · V4
 GET    /question-bank/questions?skill=&level=&kind=&limit=&cursor=   questions with keys and rubrics; counts per skill, level and kind   operator · paginated · V4
 ```

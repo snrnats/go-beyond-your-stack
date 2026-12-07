@@ -70,6 +70,18 @@ Then, I refined the product spec through a structured interview (/grill-with-doc
 - **Commits:** 458b219bf84fc14984356d8623b4ee197ecf8e1d
 - **Looking back:**
 
+### D3. Data storage
+
+- **When:** day 4
+- **Area:** data, architecture
+- **Context:** the service needs to store users' skills, goals, learning paths and skill checks. Several writes must be all or nothing, for example recalculating a path or erasing a user.
+- **Options considered:** PostgreSQL, SQLite or MongoDB. I had the agent design the same data for both PostgreSQL and MongoDB to see which fits better and copes better with product changes.
+- **Choice:** PostgreSQL, using `jsonb` for the parts that are really documents, such as Rubrics and grading results. A learning path is stored as plain tables with a revision number, and writes for one user take a row lock so they never step on each other.
+- **Why:** this is an internal API that returns fine-grained data, and nothing in the spec needs the high volume where a document store would shine. Relational tables give more freedom as the product changes, while `jsonb` still covers the document-shaped data.
+- **Agent's role:** the agent listed the architecture components with options, then designed and compared both schemas. I made the decision.
+- **Commits:**
+- **Looking back:**
+
 ### D1. Title of the decision
 
 - **When:** day 1, 2, 3, 4 or 5
