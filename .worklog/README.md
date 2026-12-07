@@ -67,7 +67,7 @@ Copy the block below once per decision.
 Then, I refined the product spec through a structured interview (/grill-with-docs). The result was a single, stack-agnostic spec, docs/specs/core-capabilities.md, covering rules, edge cases, acceptance criteria, and a draft API, plus GLOSSARY.md.
 - **Why:** implementation is relatively easy with coding agents today. The hackathon service description was too vague to implement reliably. Refining the glossary and requirements was the best investment in building a service I could control, rather than letting a coding agent make product decisions for me.
 - **Agent's role:** the agent conducted the interview, proposed a default answer for each question, and wrote the spec and glossary. I chose the Proof-of-Skill Checker over the originally suggested feature and overrode many of the agent's default answers.
-- **Commits:**
+- **Commits:** 458b219bf84fc14984356d8623b4ee197ecf8e1d
 - **Looking back:**
 
 ### D1. Title of the decision

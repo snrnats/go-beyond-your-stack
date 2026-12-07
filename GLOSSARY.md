@@ -27,7 +27,7 @@ _Avoid_: Equivalence, mapping, similarity
 ## Profile and goal
 
 **User**:
-A developer using the service. Identified, not authenticated.
+A developer whose learning data the service keeps. Users are created, identified and deleted outside the service; it knows a **User** only by the id it is given.
 _Avoid_: Learner, account, member
 
 **Skill Profile**:
@@ -109,7 +109,7 @@ A numbered version of a **Learning Path**, made each time it is recalculated.
 _Avoid_: Path version, snapshot
 
 **Path Diff**:
-What changed between two **Path Revisions**: **Steps** added, made obsolete or moved, and whether the next **Step** changed. Can be previewed before a change is applied.
+What changed between two **Path Revisions**: **Steps** added, made obsolete or moved, and whether the next **Step** changed.
 _Avoid_: Changelog, delta
 
 **Resume**:
