@@ -39,7 +39,7 @@ The full contract is in the spec, §1. These are the judgement calls the validat
 - `partial`: the concepts carry over but there's real new ground (Express.js → Nest.js).
 - `reason` is shown to end users as the "why you can skip this" text. Write one specific sentence of 120 characters or less, naming what carries over and what's new.
 
-### `goals` — `{id, kind, name, target: [{skill, level}]}`
+### `goalTemplates` — `{id, kind, name, target: [{skill, level}]}`
 - `kind` is `role`, `project` or `stack`. `id` is a kebab-case slug.
 - Keep the target small, around 4–10 skills. Prerequisites are pulled in automatically, so list only the skills the goal itself names.
 - A `stack` goal ("Python dev → Go") should list the destination skills only. The starting stack belongs in the user's profile, not in the goal.

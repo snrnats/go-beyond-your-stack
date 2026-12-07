@@ -9,7 +9,7 @@ A named technology, language, tool or discipline that a developer can know at so
 _Avoid_: Technology, competency, topic
 
 **Skill Graph**:
-The curated, versioned catalogue of every **Skill** and the **Prerequisite** and **Transfer** relations between them.
+The curated, versioned catalogue of every **Skill**, the **Prerequisite** and **Transfer** relations between them, and their **Topics**.
 _Avoid_: Skill tree, taxonomy, ontology
 
 **Level**:
@@ -23,6 +23,10 @@ _Avoid_: Dependency, requirement
 **Transfer**:
 A relation saying knowledge of one **Skill** carries over to another, with a strength of partial or strong, so the second needs less learning. A transfer shortens learning; it never by itself makes a **Skill** known.
 _Avoid_: Equivalence, mapping, similarity
+
+**Topic**:
+A curated piece of a **Skill** at a given **Level**, sized to fit a short sitting (about 15–25 minutes).
+_Avoid_: Lesson, chapter, unit
 
 ## Profile and goal
 
@@ -53,127 +57,71 @@ _Avoid_: Requirements, job profile
 ## Gap
 
 **Gap**:
-The list of **Gap Items** between a **User**'s **Skill Profile** and their **Goal**'s **Target Profile**, after **Gap Adjustments**.
+The list of **Gap Items** between a **User**'s **Skill Profile** and their **Goal**'s **Target Profile**, after **Goal Adjustments**.
 _Avoid_: Skill gap report, missing skills
 
 **Gap Item**:
 A **Skill** whose **Effective Level** is below the **Level** the **Goal** requires, either directly in the **Target Profile** or through a **Prerequisite** of it.
 _Avoid_: Missing skill, deficit
 
-**Assumed Level**:
-The **Level** credited to a **Skill** because of a **Transfer** from a **Skill** the **User** already knows. Always derived, never stored in the **Skill Profile**.
-_Avoid_: Transferred level, inferred level
-
 **Effective Level**:
-The higher of a **User**'s stated **Level** and **Assumed Level** for a **Skill**.
-_Avoid_: Real level, computed level
+The **Level** the service counts a **User** as having in a **Skill**: the higher of their stated **Level** and the assumed level a **Transfer** credits from a **Skill** they already know. The assumed level is always derived, never stored in the **Skill Profile**.
+_Avoid_: Real level, computed level, transferred level
 
-**Gap Adjustment**:
-A choice a **User** has made about their **Gap**, kept on the **Goal**: an **Addition** of a **Skill** to the target, or an **Exclusion** of a **Gap Item** as not needed. Saying "I already know it" is not a **Gap Adjustment**; it updates the **Skill Entry**.
-_Avoid_: Override, customization
+**Covered Skill**:
+A **Skill** the **Goal** requires where a **Transfer** closes or shortens the **Gap**, so the **User** learns fewer **Levels** of it, or none. It answers "what can I skip because I already know it from another language".
+_Avoid_: Skipped skill (a **Skip** is a choice about one **Step**)
+
+**Goal Adjustment**:
+A choice a **User** has made about their **Gap**, kept on the **Goal**: an **Addition** of a **Skill** at a **Level** to what the **Goal** requires, or an **Exclusion** of a **Gap Item** as not needed. A **Skill** has at most one **Goal Adjustment** per **Goal**. Saying "I already know it" is not a **Goal Adjustment**; it updates the **Skill Entry**.
+_Avoid_: Gap adjustment, override, customization
 
 ## Learning path
 
 **Learning Path**:
-The ordered sequence of **Steps** that closes a **Goal**'s **Gap**.
+The ordered sequence of **Steps** that closes a **Goal**'s **Gap**. Each recalculation gives it a new revision number.
 _Avoid_: Plan, roadmap, curriculum
 
 **Skill Increment**:
 Raising one **Skill** from one **Level** to the next, as part of a **Learning Path**. Made of one or more **Steps**.
 _Avoid_: Milestone, module
 
-**Topic**:
-A curated piece of a **Skill** at a given **Level**, sized to fit a short sitting (about 15–25 minutes). Part of the **Skill Graph**.
-_Avoid_: Lesson, chapter, unit
-
 **Step**:
-One item of a **Learning Path**: working through one **Topic**, or, where a **Skill** has no **Topics** yet, one placeholder for its whole **Skill Increment**.
+One item of a **Learning Path**: working through one **Topic**, or, where a **Skill** has no **Topics** yet, one placeholder for its whole **Skill Increment**. A **Step** is `todo`, `done`, `skipped` or `obsolete`; an obsolete step is one not yet done whose **Gap Item** disappeared when the path was recalculated, kept for history but no longer in the order.
 _Avoid_: Task, lesson, item
 
 ## Progress
 
 **Completion**:
-A **User**'s own report that they finished a **Step**. Self-reported; it needs no evidence. When every **Step** of a **Skill Increment** is completed or skipped, the **Skill Entry** rises to the increment's target **Level**.
-_Avoid_: Verification, pass, check-off
+A **Step** marked done. Its source is `user` when the **User** reports it, which needs no evidence, or `check` when a passed **Skill Check** marked the increment's remaining **Steps** done. When every **Step** of a **Skill Increment** is done or skipped, the **Skill Entry** rises to the increment's target **Level**.
+_Avoid_: Verification, pass, check-off, test-out
 
 **Skip**:
 A **User**'s choice not to do a **Step** while still counting its **Skill Increment** towards being finished. Limited to a small share of each **Skill Increment**'s **Steps**.
-_Avoid_: Exclusion (which removes a whole **Gap Item**)
+_Avoid_: Exclusion (which removes a whole **Gap Item**), Covered Skill (which a **Transfer** makes unnecessary)
 
-**Obsolete Step**:
-A **Step** not yet done whose **Gap Item** disappeared when the **Learning Path** was recalculated. Kept for history, no longer in the order.
-_Avoid_: Deleted step, removed step
+## Skill check
 
-**Path Revision**:
-A numbered version of a **Learning Path**, made each time it is recalculated.
-_Avoid_: Path version, snapshot
-
-**Path Diff**:
-What changed between two **Path Revisions**: **Steps** added, made obsolete or moved, and whether the next **Step** changed.
-_Avoid_: Changelog, delta
-
-**Resume**:
-A summary for a returning **User**: the last completed **Step**, what comes next, and how long since they were last active.
-_Avoid_: Catch-up, recap, streak
-
-## Proof of skill
-
-**Proof-of-Skill Checker**:
-The agent feature: an optional, AI-graded self-evaluation a **User** may take for a **Skill Increment** in their **Learning Path**. **Completion** never depends on it.
-_Avoid_: Verifier, exam, quiz
-
-**Check**:
-One sitting of the **Proof-of-Skill Checker** for one **Skill Increment**, made of **Questions** and ending in a score and a pass or fail.
-_Avoid_: Test, quiz, assessment
-
-**Attempt**:
-One **User**'s answers to one **Check**, with their scores. A **User** may make any number of **Attempts** for the same **Skill Increment**.
-_Avoid_: Try, submission, session
-
-**Pending**:
-An **Attempt** whose explain-back answers are saved but not yet graded because the LLM was unavailable; the service regrades it by itself, without the **User** answering or asking again.
-_Avoid_: Failed, incomplete
+**Skill Check**:
+The agent feature: an optional, AI-graded self-evaluation, a proof of skill, that a **User** takes for one **Skill Increment** in their **Learning Path**. One **Skill Check** is one sitting: the **Questions** served, the **User**'s answers, their scores, and a pass or fail. A **User** may take any number of them for the same increment, and **Completion** never depends on one. While the LLM is unavailable a submitted **Skill Check** is `pending`: its answers are saved and the service regrades it by itself.
+_Avoid_: Attempt, Proof-of-Skill Checker, test, quiz, assessment
 
 **Verification**:
-The record that a **User** passed a **Check** for a **Skill** at a **Level**. Belongs to the **User**, **Skill** and **Level**, not to a **Learning Path**; a later failed **Attempt** never removes it.
+The record that a **User** passed a **Skill Check** for a **Skill** at a **Level**. Belongs to the **User**, **Skill** and **Level**, not to a **Learning Path**; a later failed **Skill Check** never removes it.
 _Avoid_: Certificate, badge, proof
 
-**Grading Review**:
-An operator-facing flag on an **Attempt** whose grader output stayed invalid after one retry, meaning the grading pipeline needs attention. The affected **Criteria** count as not met.
-_Avoid_: Error, failed grading
-
-**Test-out**:
-Marking a **Skill Increment**'s remaining **Steps** done because the **User** earned a **Verification** for it.
-_Avoid_: Skip, auto-complete
-
 **Question**:
-One item of a **Check**: either multiple choice, whose wrong options each name a **Misconception**, or explain-back, a free-text answer graded against a **Rubric**.
+One item of a **Skill Check**: either multiple choice, whose wrong options each name the misconception they stand for, shown to the **User** who chooses one, or explain-back, a free-text answer graded against a **Rubric**.
 _Avoid_: Item, exercise, task
 
 **Rubric**:
-The 3–5 single-idea **Criteria** an explain-back **Question** is graded against, each worth points.
+The 3–5 single-idea **Criteria** an explain-back **Question** is graded against.
 _Avoid_: Marking scheme, answer key
 
-**Evidence**:
-A quote from the **User**'s own answer that shows a **Criterion** is met. A **Criterion** counts as met only if its **Evidence** really appears in the answer.
-_Avoid_: Justification, citation
-
 **Criterion**:
-One single idea in a **Rubric**, worth points. Graded as met, with **Evidence**, or not met, with a reason shown to the **User**.
+One single idea in a **Rubric**, worth points. Graded as met, with evidence: a quote from the **User**'s own answer that must really appear in it; or not met, with a reason shown to the **User**.
 _Avoid_: Rubric item, check point
 
-**Misconception**:
-The wrong belief a multiple-choice distractor stands for, shown to the **User** when they choose it.
-_Avoid_: Wrong answer explanation
-
 **Question Bank**:
-The validated **Questions** kept per **Skill** and **Level**, from which **Checks** are assembled. Only operators fill it.
+The validated **Questions** kept per **Skill** and **Level**, from which **Skill Checks** are assembled. Only operators fill it.
 _Avoid_: Item bank, question pool
-
-**Check Length**:
-How many **Questions** of each kind a **Check** has; one service-wide setting applies to every **User**.
-_Avoid_: Preset, check size
-
-**Pass Mark**:
-The weighted score at or above which an **Attempt** passes.
-_Avoid_: Threshold, cut-off

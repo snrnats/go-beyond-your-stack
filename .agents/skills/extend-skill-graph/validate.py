@@ -137,10 +137,10 @@ def main(path):
             err(f"{w}: duplicate transfer {a} -> {b}")
         seen.add((a, b))
 
-    # goals
+    # goal templates
     gids = set()
-    for i, goal in enumerate(g.get("goals", [])):
-        w = f"goals[{i}]"
+    for i, goal in enumerate(g.get("goalTemplates", [])):
+        w = f"goalTemplates[{i}]"
         gid = goal.get("id")
         if not isinstance(gid, str) or not SLUG.match(gid):
             err(f"{w}: id must be a kebab-case slug")
@@ -195,7 +195,7 @@ def main(path):
             err(f"topics: skill {s} level {lvl}: order must be 1..{len(os_)} with no gaps or repeats")
 
     # coverage hints
-    for goal in g.get("goals", []):
+    for goal in g.get("goalTemplates", []):
         for e in goal.get("target") or []:
             s = e.get("skill")
             for lvl in range(1, (e.get("level") or 0) + 1):
@@ -208,7 +208,7 @@ def main(path):
     for e_ in errors:
         print(f"ERROR: {e_}")
     print(f"{path}: {len(ids)} skills, {len(g.get('prerequisites', []))} prerequisites, "
-          f"{len(g.get('transfers', []))} transfers, {len(g.get('goals', []))} goals, "
+          f"{len(g.get('transfers', []))} transfers, {len(g.get('goalTemplates', []))} goal templates, "
           f"{len(g.get('topics', []))} topics — {len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0
 
