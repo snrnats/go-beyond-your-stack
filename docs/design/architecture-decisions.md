@@ -11,7 +11,7 @@ This page summarises the decisions made on the architecture of the service.
 | 1 | Database | **PostgreSQL**, with `jsonb` for document-shaped data (Rubrics, grading results, gap snapshot) | An internal API that returns fine-grained data, with no high-volume need. Relational tables give more freedom as the product changes. Worklog [D3](../../.worklog/README.md). |
 | 2 | Learning path storage | **Current-state tables + revision number.** Steps are updated in place and keep stable ids. | The simplest model that meets C10. Old revisions can't be read back. |
 | 3 | Concurrent writes | **Pessimistic locking.** Every write for a user locks that user's row first. | Makes all-or-nothing writes (P5, C10) and erasure vs. a late grading result safe by construction. |
-| 4 | Background jobs | **Procrastinate** (task queue on PostgreSQL) | Durable, with retries and scheduling, on the database we already run. Covers grading, regrading pending checks (V20) and question generation (V4). |
+| 4 | Background jobs | **Procrastinate** (task queue on PostgreSQL) | Durable, with retries and scheduling, on the database we already run. Covers grading and regrading pending checks (V20). Question generation (V4) is not a job: an operator runs it as a command. |
 | 5 | LLM layer | **pydantic-ai** | Works with any model provider and gives typed, validated outputs. |
 | 6 | Skill Graph | **JSON file loaded at startup into immutable in-memory objects** | The graph is small and never changes at runtime. Gap and path stay pure functions that are easy to test. |
 | 7 | API and data access | **FastAPI + SQLAlchemy 2 + Alembic** | The mainstream, idiomatic Python stack. |

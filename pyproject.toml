@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 go-beyond-your-stack = "go_beyond_your_stack.main:run"
+fill-question-bank = "go_beyond_your_stack.skill_checks.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

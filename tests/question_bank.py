@@ -1,5 +1,5 @@
-"""Small factories for the skill check tests of every layer: Question Bank questions, and a
-Skill Graph file whose skills no other test has."""
+"""Small factories for the skill check tests of every layer: Question Bank questions, the
+drafts a generator writes of them, and a Skill Graph file whose skills no other test has."""
 
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -8,6 +8,11 @@ from uuid import uuid4
 from go_beyond_your_stack.skill_checks.models import QuestionRow
 
 CREATED_AT = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)
+# The text of the correct option of a `multiple_choice_draft`, wherever a shuffle puts it.
+RIGHT = "The right option"
+# The reference answers of an `explain_back_draft`, both long enough to grade (V12).
+STRONG = "A strong answer states every idea."
+WEAK = "A weak answer misses the point."
 
 
 def check_graph_data() -> dict:
@@ -79,3 +84,39 @@ def questions(skill: int, level: int, *, mc: int = 2, eb: int = 3) -> list[Quest
             for number, question_id in enumerate(ids, start=1)
         ]
     return rows
+
+
+def multiple_choice_draft(prompt: str = "MC draft", correct: int = 0) -> dict:
+    """An MC question as a generator drafts it; its option `correct` is the right one."""
+    return {
+        "prompt": prompt,
+        "options": [
+            {
+                "text": RIGHT if index == correct else f"Wrong option {index}",
+                "correct": index == correct,
+                "misconception": None if index == correct else f"Misconception {index}",
+            }
+            for index in range(4)
+        ],
+    }
+
+
+def explain_back_draft(
+    prompt: str = "EB draft",
+    points: Sequence[int] = (2, 1, 1),
+    *,
+    strong: str = STRONG,
+    weak: str = WEAK,
+) -> dict:
+    """An EB question as a generator drafts it: one Criterion per item of `points`, without
+    ids, and the two reference answers.
+    """
+    return {
+        "prompt": prompt,
+        "criteria": [
+            {"text": f"Criterion {number}", "points": worth}
+            for number, worth in enumerate(points, start=1)
+        ],
+        "strong_answer": strong,
+        "weak_answer": weak,
+    }

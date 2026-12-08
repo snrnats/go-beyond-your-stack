@@ -19,13 +19,14 @@ from go_beyond_your_stack.skill_checks.commands import (
     start_skill_check,
     submit_skill_check,
 )
-from go_beyond_your_stack.skill_checks.grader import Grader, GraderUnavailableError
+from go_beyond_your_stack.skill_checks.grader import Grader
 from go_beyond_your_stack.skill_checks.grading import (
     CriterionOutcome,
     CriterionResult,
     ExplainBackGrading,
     Scoring,
 )
+from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError
 from go_beyond_your_stack.skill_checks.models import (
     QuestionRow,
     SkillCheckQuestionRow,
@@ -136,7 +137,7 @@ def fake_grader(
     async def grader(prompt: str, rubric: Rubric, answer: str) -> ExplainBackGrading:
         del prompt
         if down_after is not None and len(asked) >= down_after:
-            raise GraderUnavailableError(PROVIDER_DOWN)
+            raise LlmUnavailableError(PROVIDER_DOWN)
         asked.append(answer)
         criteria = [
             CriterionResult(id=criterion.id, result="not_assessed")

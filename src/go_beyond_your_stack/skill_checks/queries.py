@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel
-from sqlalchemy import Row, select, tuple_
+from pydantic import AwareDatetime, BaseModel, TypeAdapter
+from sqlalchemy import Row, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from go_beyond_your_stack.pagination import Page, decode_cursor, encode_cursor
@@ -13,13 +13,20 @@ from go_beyond_your_stack.skill_checks.models import (
     SkillCheckQuestionRow,
     SkillCheckRow,
 )
-from go_beyond_your_stack.skill_checks.questions import MultipleChoice, Option, Rubric
+from go_beyond_your_stack.skill_checks.questions import (
+    MultipleChoice,
+    Option,
+    QuestionKind,
+    Rubric,
+)
 from go_beyond_your_stack.skill_checks.schemas import (
+    BankedQuestionView,
     CriterionResultView,
     ExplainBackQuestionView,
     ExplainBackResultView,
     MultipleChoiceQuestionView,
     MultipleChoiceResultView,
+    QuestionCountView,
     QuestionView,
     SkillCheckSummaryView,
     SkillCheckView,
@@ -38,10 +45,31 @@ _SUMMARY = (
 _UNSUBMITTED = frozenset({"in_progress", "abandoned"})
 
 
+# A bank question with its content as the view of its kind names it: `options` or `criteria`.
+_BANKED_QUESTION = (
+    QuestionRow.id,
+    QuestionRow.skill_id.label("skill"),
+    QuestionRow.level,
+    QuestionRow.kind,
+    QuestionRow.prompt,
+    QuestionRow.created_at,
+    QuestionRow.content["options"].label("options"),
+    QuestionRow.content["criteria"].label("criteria"),
+)
+_BANKED_QUESTION_VIEW: TypeAdapter[BankedQuestionView] = TypeAdapter(BankedQuestionView)
+
+
 class _HistoryPosition(BaseModel):
     """The sort key of a Skill Check in the history, carried by the cursor."""
 
     started_at: AwareDatetime
+    id: UUID
+
+
+class _BankPosition(BaseModel):
+    """The sort key of a question in the Question Bank's list, carried by the cursor."""
+
+    created_at: AwareDatetime
     id: UUID
 
 
@@ -133,6 +161,67 @@ async def list_skill_checks(
             filters, _HistoryPosition(started_at=last.started_at, id=last.id)
         )
     return Page(items=items, next_cursor=next_cursor)
+
+
+async def list_questions(
+    session: AsyncSession,
+    skill: int | None,
+    level: int | None,
+    kind: QuestionKind | None,
+    limit: int,
+    cursor: str | None = None,
+) -> Page[BankedQuestionView]:
+    """A page of the Question Bank for operators, newest first: by the time stored, then id.
+    Each question has its key or its Rubric. `skill`, `level` and `kind` each narrow it when
+    given; a skill the Skill Graph doesn't have matches nothing (api.md §2.1).
+
+    The order is keyset-based, so a question stored between two page reads neither shifts nor
+    repeats an item. Raises `400 invalid-cursor` for a cursor that is malformed or was issued
+    for other filters.
+    """
+    filters = {"skill": skill, "level": level, "kind": kind}
+    query = (
+        select(*_BANKED_QUESTION)
+        .order_by(QuestionRow.created_at.desc(), QuestionRow.id.desc())
+        .limit(limit + 1)
+    )
+    if skill is not None:
+        query = query.where(QuestionRow.skill_id == skill)
+    if level is not None:
+        query = query.where(QuestionRow.level == level)
+    if kind is not None:
+        query = query.where(QuestionRow.kind == kind)
+    if cursor is not None:
+        after = decode_cursor(cursor, filters, _BankPosition)
+        query = query.where(
+            tuple_(QuestionRow.created_at, QuestionRow.id) < tuple_(after.created_at, after.id)
+        )
+    rows = (await session.execute(query)).all()
+    items = [
+        _BANKED_QUESTION_VIEW.validate_python(row, from_attributes=True) for row in rows[:limit]
+    ]
+    next_cursor = None
+    if len(rows) > limit:
+        last = items[-1]
+        next_cursor = encode_cursor(filters, _BankPosition(created_at=last.created_at, id=last.id))
+    return Page(items=items, next_cursor=next_cursor)
+
+
+async def count_questions(session: AsyncSession) -> list[QuestionCountView]:
+    """How many questions of each kind the Question Bank holds for each increment that has
+    any (V4), by skill, then level.
+    """
+    rows = await session.execute(
+        select(
+            QuestionRow.skill_id.label("skill"),
+            QuestionRow.level,
+            func.count().filter(QuestionRow.kind == "mc").label("mc"),
+            func.count().filter(QuestionRow.kind == "eb").label("eb"),
+        )
+        .group_by(QuestionRow.skill_id, QuestionRow.level)
+        .order_by(QuestionRow.skill_id, QuestionRow.level)
+    )
+    return [QuestionCountView.model_validate(row, from_attributes=True) for row in rows]
 
 
 def _question_view(question: Row, *, submitted: bool) -> QuestionView:

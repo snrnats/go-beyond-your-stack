@@ -59,6 +59,7 @@ def create_app(
     app.include_router(goals_router.goal_templates_router)
     app.include_router(goals_router.router)
     app.include_router(skill_checks_router.router)
+    app.include_router(skill_checks_router.question_bank_router)
     app.include_router(users_router.router)
 
     @app.get("/health")

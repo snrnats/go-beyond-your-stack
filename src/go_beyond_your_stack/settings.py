@@ -32,7 +32,8 @@ class Settings(BaseSettings):
     simulate_llm_outage: bool = False
 
     # Deployment of the LLM and the grading queue; not product behaviour.
-    # The pydantic-ai name of the model that grades explain-back answers.
+    # The pydantic-ai name of the model behind every LLM call: it grades explain-back answers,
+    # and drafts and validates the questions of `fill-question-bank`.
     llm_model: str = "anthropic:claude-opus-5-5"
     # V18: seconds one LLM call may take; how often a call that gets no response is made in
     # all; and the seconds before its first retry, doubled for each one after.

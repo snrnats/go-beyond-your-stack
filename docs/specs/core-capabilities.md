@@ -160,14 +160,15 @@ A **Skill Check** is an optional, AI-graded self-evaluation, a proof of skill, f
 ### Questions and the Question Bank
 
 - **V1. Kinds of question.**
-  - *Multiple choice (MC):* 4 options with exactly one correct. Each wrong option names the misconception it stands for. Graded in code, with no LLM.
+  - *Multiple choice (MC):* 4 different options with exactly one correct. Each wrong option names the misconception it stands for. Graded in code, with no LLM.
   - *Explain-back (EB):* a free-text prompt with a **Rubric** of 3–5 single-idea criteria. Each criterion has a unique id (`K1…Kn`) and is worth a whole number of points, at least 1.
-- **V2. Generation.** An operator generates questions for a `(skill, level)` from that increment's **Topics** (titles and summaries). With no Topics, they're generated from the skill name and the level's name. Every LLM output must match a declared schema. Only operators generate questions. Users never set off generation.
+- **V2. Generation.** An operator generates questions for a `(skill, level)` from that increment's **Topics** (titles and summaries), by running a command. With no Topics, they're generated from the skill name and the level's name. Every LLM output must match a declared schema. Only operators generate questions. Users never set off generation.
 - **V3. Validation before storing.** A question goes into the **Question Bank** only after it passes:
   - *MC:* a second, independent LLM call answers it without seeing the key. The question is kept only if that answer matches the key.
   - *EB:* the generator also writes a strong and a weak reference answer, and both are graded with the production grader (V9–V10). The question is kept only if the strong answer meets every criterion and the weak answer misses at least one.
+  - A question whose prompt repeats one already in the bank for that increment, or an earlier one of the same fill, is rejected without being validated.
   - Rejected questions are thrown away and counted.
-- **V4. Filling the bank.** An operator fills the bank for a `(skill, level)`. The work runs asynchronously ([API conventions](api.md#2-conventions)) and ends in a report `{requested, stored, rejected, errors}`. The report is produced even when some or all LLM calls fail. Bank counts can be read for each skill, level and kind, so the operator can make sure every demo increment has enough questions and review their quality.
+- **V4. Filling the bank.** An operator fills the bank for a `(skill, level)` with a command ([API](api.md#34-user-skill-checks-6)), saying how many questions of each kind to add. It ends in a report `{requested, stored, rejected, errors}`, each a count per kind: every requested question is stored, rejected by V3, or lost to an error, such as an LLM call that failed. The report is produced even when some or all LLM calls fail. Bank counts can be read for each skill, level and kind, so the operator can make sure every demo increment has enough questions and review their quality.
 
 ### Starting a skill check
 

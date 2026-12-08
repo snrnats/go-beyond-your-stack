@@ -7,12 +7,11 @@ from pydantic_ai.models.function import FunctionModel
 
 from go_beyond_your_stack.skill_checks.grader import (
     INSTRUCTIONS,
-    GraderUnavailableError,
     grading_prompt,
     make_grader,
-    outage_model,
 )
 from go_beyond_your_stack.skill_checks.grading import CriterionOutcome, CriterionResult
+from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError, outage_model
 from go_beyond_your_stack.skill_checks.questions import Rubric
 from tests.grader_models import answer_in, met, not_met, provider_down, requested, scripted
 from tests.question_bank import rubric
@@ -209,7 +208,7 @@ async def test_a_model_that_grades_the_instructions_as_an_answer_finds_nothing_m
 async def test_no_response_is_retried_up_to_the_configured_attempts_v18():
     model, calls = scripted(provider_down())
 
-    with pytest.raises(GraderUnavailableError, match="The provider is down"):
+    with pytest.raises(LlmUnavailableError, match="The provider is down"):
         await grade(model, attempts=3)
 
     assert len(calls) == 3
@@ -230,19 +229,18 @@ async def test_an_error_that_waiting_wont_fix_is_unavailable_at_once_v18():
     model, calls = scripted(ModelHTTPError(401, "scripted", {"error": "invalid x-api-key"}))
 
     # The error says why, for the service's log: a wrong key reads unlike an outage.
-    with pytest.raises(GraderUnavailableError, match="ModelHTTPError: status_code: 401"):
+    with pytest.raises(LlmUnavailableError, match="ModelHTTPError: status_code: 401"):
         await grade(model, attempts=3)
 
     assert len(calls) == 1
 
 
 async def test_the_simulated_outage_fails_every_call_like_a_provider_that_is_down_v21():
-    with pytest.raises(GraderUnavailableError, match="Simulated LLM outage"):
+    with pytest.raises(LlmUnavailableError, match="Simulated LLM outage"):
         await grade(outage_model(), attempts=2)
 
 
-async def test_a_model_without_its_api_key_is_an_unavailable_llm(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-
-    with pytest.raises(GraderUnavailableError, match="ANTHROPIC_API_KEY"):
-        await grade("anthropic:claude-opus-5-5")
+async def test_a_model_that_cant_be_resolved_is_an_unavailable_llm():
+    # As a model whose API key is missing is; a provider nobody has fails on every machine.
+    with pytest.raises(LlmUnavailableError, match="'no-such-provider:model' can't be used"):
+        await grade("no-such-provider:model")

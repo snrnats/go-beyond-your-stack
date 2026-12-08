@@ -1,10 +1,12 @@
 """Transaction scripts for skill checks: each takes the user lock first (architecture
-decision 3).
+decision 3), except for `fill_question_bank`: the Question Bank belongs to no user.
 """
 
+import asyncio
 import logging
+import random
 from collections import defaultdict
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from fractions import Fraction
@@ -17,7 +19,8 @@ from go_beyond_your_stack.goals.commands import complete_increment_by_check
 from go_beyond_your_stack.goals.queries import increment_in_path
 from go_beyond_your_stack.problems import ProblemError, validation_failed
 from go_beyond_your_stack.skill_checks.answers import Answer, answer_problems
-from go_beyond_your_stack.skill_checks.grader import Grader, GraderUnavailableError
+from go_beyond_your_stack.skill_checks.generator import GenerationRequest, Generator, Solver
+from go_beyond_your_stack.skill_checks.grader import Grader
 from go_beyond_your_stack.skill_checks.grading import (
     CriterionResult,
     ExplainBackGrading,
@@ -29,13 +32,30 @@ from go_beyond_your_stack.skill_checks.grading import (
     too_short_to_grade,
     verdict,
 )
+from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError
 from go_beyond_your_stack.skill_checks.models import (
     QuestionRow,
     SkillCheckQuestionRow,
     SkillCheckRow,
 )
 from go_beyond_your_stack.skill_checks.queries import read_skill_check
+from go_beyond_your_stack.skill_checks.question_bank import (
+    Counts,
+    ExplainBackDraft,
+    FillReport,
+    MultipleChoiceDraft,
+    Outcome,
+    answers_correctly,
+    fill_report,
+    meets_every_criterion,
+    misses_a_criterion,
+    multiple_choice_of,
+    nothing_assessed,
+    repeats,
+    rubric_of,
+)
 from go_beyond_your_stack.skill_checks.questions import (
+    KINDS,
     CheckLength,
     MultipleChoice,
     NoQuestionsError,
@@ -63,6 +83,10 @@ logger = logging.getLogger(__name__)
 type QueueGrading = Callable[[AsyncSession, UUID], Awaitable[None]]
 # One question a Skill Check served: its row in the check log, and the bank question.
 type _Served = tuple[SkillCheckQuestionRow, QuestionRow]
+# How many drafted questions a fill validates at a time: a validation mostly waits for the LLM.
+_FILL_CONCURRENCY = 4
+# Why a draft is rejected without being validated (V2).
+_REPEAT = "its prompt repeats a question of the bank or an earlier one of this fill"
 
 
 @dataclass(frozen=True)
@@ -75,6 +99,17 @@ class _Ungraded:
     prompt: str
     rubric: Rubric
     answer: str
+
+
+@dataclass(frozen=True)
+class _Validated:
+    """What became of one drafted question of a fill: `content` is what the bank stores of a
+    question that passed V1 and V3, whose outcome is `stored`, and None for any other.
+    """
+
+    prompt: str
+    outcome: Outcome
+    content: MultipleChoice | Rubric | None = None
 
 
 async def start_skill_check(
@@ -240,6 +275,237 @@ async def grade_skill_check(
         return check.status
 
 
+async def fill_question_bank(
+    sessions: async_sessionmaker[AsyncSession],
+    graph: SkillGraph,
+    *,
+    generate_multiple_choice: Generator[MultipleChoiceDraft],
+    generate_explain_back: Generator[ExplainBackDraft],
+    solver: Solver,
+    grader: Grader,
+    skill_id: int,
+    level: int,
+    requested: Counts,
+    clock: Callable[[], datetime],
+    rng: random.Random,
+) -> FillReport:
+    """Fill the Question Bank for the increment `(skill_id, level)` with up to `requested`
+    new questions of each kind, and report what became of every one of them (V2-V4).
+
+    One LLM call per kind drafts the questions, from the increment's Topics and knowing the
+    prompts the bank already holds for it (V2). A draft whose prompt repeats one of those, or
+    an earlier draft's, is rejected. Each other draft is then validated on its own:
+
+    - *MC:* its options are shuffled with `rng`, and `solver` answers it without the key. It
+      is kept only if that answer is the correct option (V3).
+    - *EB:* `grader`, the one that grades users' answers, grades its two reference answers. It
+      is kept only if the strong one meets every Criterion and the weak one misses at least
+      one (V3). The reference answers are not stored.
+
+    The LLM is asked outside any transaction. The questions kept are then stored in one, at
+    the time `clock` gives then. An LLM call that fails never stops the fill (AV2): the
+    questions that needed it are errors in the report, and nothing of them is stored.
+
+    Raises `ValueError` for a skill that isn't in the Skill Graph.
+    """
+    skill = graph.skill(skill_id)
+    if skill is None:
+        msg = f"Unknown skill id {skill_id}"
+        raise ValueError(msg)
+    async with sessions() as session:
+        banked = await session.scalars(
+            select(QuestionRow.prompt)
+            .where(QuestionRow.skill_id == skill_id, QuestionRow.level == level)
+            .order_by(QuestionRow.created_at, QuestionRow.id)
+        )
+        request = GenerationRequest(
+            skill=skill.name,
+            level=level,
+            level_name=graph.level_name(level),
+            topics=graph.topics_for(skill_id, level),
+            banked_prompts=tuple(banked),
+        )
+    multiple_choice, explain_back = await asyncio.gather(
+        _drafts(generate_multiple_choice, "mc", request, requested.mc),
+        _drafts(generate_explain_back, "eb", request, requested.eb),
+    )
+    mc_prompts = [draft.prompt for draft in multiple_choice]
+    eb_prompts = [draft.prompt for draft in explain_back]
+    mc_repeats = repeats(mc_prompts, request.banked_prompts)
+    eb_repeats = repeats(eb_prompts, (*request.banked_prompts, *mc_prompts))
+    # What the code alone makes of each draft: the content to validate, or why it is rejected.
+    # The options are shuffled one draft after another, so the same `rng` gives the same bank.
+    contents = [
+        _REPEAT if repeat else multiple_choice_of(draft, rng)
+        for draft, repeat in zip(multiple_choice, mc_repeats, strict=True)
+    ]
+    rubrics = [
+        _REPEAT if repeat else rubric_of(draft)
+        for draft, repeat in zip(explain_back, eb_repeats, strict=True)
+    ]
+    validated: dict[QuestionKind, list[_Validated]] = {
+        "mc": await _each_validated(
+            mc_prompts,
+            (
+                _validated_multiple_choice(solver, draft, content)
+                for draft, content in zip(multiple_choice, contents, strict=True)
+            ),
+        ),
+        "eb": await _each_validated(
+            eb_prompts,
+            (
+                _validated_explain_back(grader, draft, rubric)
+                for draft, rubric in zip(explain_back, rubrics, strict=True)
+            ),
+        ),
+    }
+    async with sessions.begin() as session:
+        now = clock()
+        session.add_all(
+            QuestionRow(
+                id=uuid4(),
+                skill_id=skill_id,
+                level=level,
+                kind=kind,
+                prompt=question.prompt,
+                content=question.content.model_dump(),
+                created_at=now,
+            )
+            for kind in KINDS
+            for question in validated[kind]
+            if question.content is not None
+        )
+    return fill_report(
+        requested,
+        {kind: [question.outcome for question in validated[kind]] for kind in KINDS},
+    )
+
+
+async def _drafts[Draft](
+    generate: Generator[Draft], kind: QuestionKind, request: GenerationRequest, count: int
+) -> list[Draft]:
+    """The questions of one kind the generator drafted, `count` at most. None when its call
+    failed (V18), and none without a call when none is asked for.
+    """
+    if count == 0:
+        return []
+    try:
+        drafts = await generate(request, count)
+    except LlmUnavailableError as error:
+        logger.error(  # noqa: TRY400 - the cause is in the message; no traceback needed
+            "The generator gave none of the %d %s questions asked for: %s",
+            count,
+            kind.upper(),
+            error,
+        )
+        return []
+    if len(drafts) < count:
+        logger.error(
+            "The generator wrote %d of the %d %s questions asked for",
+            len(drafts),
+            count,
+            kind.upper(),
+        )
+    return drafts[:count]
+
+
+async def _each_validated(
+    prompts: Sequence[str], validations: Iterable[Awaitable[_Validated]]
+) -> list[_Validated]:
+    """What became of each draft: the result of its validation, given in the order of the
+    drafts' `prompts`, with `_FILL_CONCURRENCY` validations running at a time.
+
+    A validation that fails in a way nobody foresaw is the error of its own draft, and not the
+    end of the fill: the other questions were validated, and paid for.
+    """
+    limit = asyncio.Semaphore(_FILL_CONCURRENCY)
+
+    async def one(prompt: str, validation: Awaitable[_Validated]) -> _Validated:
+        async with limit:
+            try:
+                return await validation
+            except Exception:
+                logger.exception("Validating the question %r failed", prompt)
+                return _Validated(prompt, "error")
+
+    return list(
+        await asyncio.gather(*(one(*draft) for draft in zip(prompts, validations, strict=True)))
+    )
+
+
+async def _validated_multiple_choice(
+    solver: Solver, draft: MultipleChoiceDraft, content: MultipleChoice | str
+) -> _Validated:
+    """V3: a drafted MC question, kept only if the solver picks its correct option. `content`
+    is what the code made of the draft: its content, or why it is rejected before that.
+    """
+    if isinstance(content, str):
+        return _rejected(draft.prompt, content)
+    try:
+        chosen = await solver(draft.prompt, [option.text for option in content.options])
+    except LlmUnavailableError as error:
+        logger.error(  # noqa: TRY400 - the cause is in the message; no traceback needed
+            "The solver gave no answer to the question %r: %s", draft.prompt, error
+        )
+        return _Validated(draft.prompt, "error")
+    if not answers_correctly(content, chosen):
+        return _rejected(draft.prompt, f"the solver chose option {chosen}, which isn't the key")
+    return _Validated(draft.prompt, "stored", content)
+
+
+async def _validated_explain_back(
+    grader: Grader, draft: ExplainBackDraft, rubric: Rubric | str
+) -> _Validated:
+    """V3: a drafted EB question, kept only if the grader finds every Criterion met in its
+    strong reference answer and at least one not met in its weak one. The weak answer isn't
+    graded for a question the strong one already failed. `rubric` is what the code made of the
+    draft: its Rubric, or why it is rejected before that.
+    """
+    if isinstance(rubric, str):
+        return _rejected(draft.prompt, rubric)
+    strong = await _reference_grading(grader, draft.prompt, rubric, draft.strong_answer)
+    if strong is None:
+        return _Validated(draft.prompt, "error")
+    if not meets_every_criterion(strong):
+        return _rejected(draft.prompt, "its strong reference answer doesn't meet every criterion")
+    weak = await _reference_grading(grader, draft.prompt, rubric, draft.weak_answer)
+    if weak is None:
+        return _Validated(draft.prompt, "error")
+    if not misses_a_criterion(weak):
+        return _rejected(draft.prompt, "its weak reference answer misses no criterion")
+    return _Validated(draft.prompt, "stored", rubric)
+
+
+async def _reference_grading(
+    grader: Grader, prompt: str, rubric: Rubric, answer: str
+) -> ExplainBackGrading | None:
+    """The grader's grading of a reference answer of a drafted question. None, with the reason
+    in the log, when it says nothing about the question: the grader gave no response (V18), or
+    output so unusable that it assessed nothing (V11).
+    """
+    try:
+        grading = await grader(prompt, rubric, answer)
+    except LlmUnavailableError as error:
+        logger.error(  # noqa: TRY400 - the cause is in the message; no traceback needed
+            "The grader is unavailable for the question %r: %s", prompt, error
+        )
+        return None
+    if nothing_assessed(grading):
+        logger.error(
+            "The grader assessed nothing of a reference answer of the question %r: %s",
+            prompt,
+            " ".join(grading.problems),
+        )
+        return None
+    return grading
+
+
+def _rejected(prompt: str, reason: str) -> _Validated:
+    """A drafted question that failed V1 or V3, with the reason in the log."""
+    logger.warning("Rejected the question %r: %s", prompt, reason)
+    return _Validated(prompt, "rejected")
+
+
 async def _ungraded_answers(
     sessions: async_sessionmaker[AsyncSession], check_id: UUID
 ) -> tuple[str, list[_Ungraded]] | None:
@@ -280,7 +546,7 @@ async def _grade_answers(
         elif not unavailable:
             try:
                 grading = await grader(question.prompt, question.rubric, question.answer)
-            except GraderUnavailableError as error:
+            except LlmUnavailableError as error:
                 logger.error(  # noqa: TRY400 - the cause is in the message; no traceback needed
                     "Skill check %s, question %s: the grader is unavailable: %s",
                     check_id,

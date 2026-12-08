@@ -8,14 +8,15 @@ from datetime import datetime
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 type QuestionKind = Literal["mc", "eb"]
 
 # The order a Skill Check serves its questions in: multiple choice, then explain-back.
 KINDS: tuple[QuestionKind, ...] = ("mc", "eb")
 
-type _Text = Annotated[str, Field(min_length=1)]
+# A text someone reads: kept without the whitespace around it, and never empty.
+type Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class _Content(BaseModel):
@@ -27,9 +28,9 @@ class Option(_Content):
     stands for; the correct one has none (V1).
     """
 
-    text: _Text
+    text: Text
     correct: bool
-    misconception: _Text | None = None
+    misconception: Text | None = None
 
     @model_validator(mode="after")
     def _only_a_wrong_option_has_a_misconception(self) -> Self:
@@ -43,7 +44,7 @@ class Option(_Content):
 
 
 class MultipleChoice(_Content):
-    """The content of an MC question: 4 options, exactly one of them correct (V1).
+    """The content of an MC question: 4 different options, exactly one of them correct (V1).
 
     An option's index in `options` is its identity.
     """
@@ -57,12 +58,19 @@ class MultipleChoice(_Content):
             raise ValueError(msg)
         return self
 
+    @model_validator(mode="after")
+    def _the_options_differ(self) -> Self:
+        if len({option.text.casefold() for option in self.options}) != len(self.options):
+            msg = "The options must have different texts"
+            raise ValueError(msg)
+        return self
+
 
 class Criterion(_Content):
     """One single idea of a Rubric, worth a whole number of points, at least 1 (V1)."""
 
     id: str
-    text: _Text
+    text: Text
     points: int = Field(ge=1, strict=True)
 
 

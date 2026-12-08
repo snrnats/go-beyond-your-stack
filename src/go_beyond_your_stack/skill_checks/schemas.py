@@ -97,6 +97,64 @@ type QuestionView = Annotated[
 ]
 
 
+class OptionView(CamelModel):
+    """An option of a banked MC question, with its key: `misconception` is what a wrong option
+    stands for, and null on the correct one.
+    """
+
+    text: str
+    correct: bool
+    misconception: str | None
+
+
+class CriterionView(CamelModel):
+    """A Criterion of the Rubric of a banked EB question."""
+
+    id: str
+    text: str
+    points: int
+
+
+class BankedMultipleChoiceView(CamelModel):
+    """An MC question of the Question Bank as an operator sees it: with its key. An option's
+    index in `options` is its identity.
+    """
+
+    id: UUID
+    skill: int
+    level: int
+    kind: Literal["mc"]
+    prompt: str
+    created_at: datetime
+    options: list[OptionView]
+
+
+class BankedExplainBackView(CamelModel):
+    """An EB question of the Question Bank as an operator sees it: with its Rubric."""
+
+    id: UUID
+    skill: int
+    level: int
+    kind: Literal["eb"]
+    prompt: str
+    created_at: datetime
+    criteria: list[CriterionView]
+
+
+type BankedQuestionView = Annotated[
+    BankedMultipleChoiceView | BankedExplainBackView, Field(discriminator="kind")
+]
+
+
+class QuestionCountView(CamelModel):
+    """How many questions of each kind the Question Bank holds for one increment (V4)."""
+
+    skill: int
+    level: int
+    mc: int
+    eb: int
+
+
 class SkillCheckSummaryView(CamelModel):
     """A Skill Check in the user's history. `score`, from 0 to 1, and `verdict` are null until
     it is `graded`.

@@ -301,7 +301,16 @@ def test_a_malformed_cursor_is_rejected(client, user_id):
 
 @pytest.mark.parametrize(
     ("parameter", "value"),
-    [("limit", 0), ("limit", 101), ("limit", "many"), ("skill", "sql"), ("level", 0), ("level", 5)],
+    [
+        ("limit", 0),
+        ("limit", 101),
+        ("limit", "many"),
+        ("skill", "sql"),
+        # More than the skill id column holds: it can't match, and it must not reach the query.
+        ("skill", 3_000_000_000),
+        ("level", 0),
+        ("level", 5),
+    ],
 )
 def test_an_invalid_history_parameter_is_rejected(client, user_id, parameter, value):
     response = client.get(checks_url(user_id), params={parameter: value})

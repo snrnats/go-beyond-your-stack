@@ -143,6 +143,19 @@ def test_a_multiple_choice_has_four_options_with_one_correct_v1():
     ]
 
 
+def test_the_texts_of_a_question_are_kept_without_the_whitespace_around_them_v1():
+    options = multiple_choice()["options"]
+    options[1] |= {"text": "  Option 1\n", "misconception": "\tA belief "}
+    criteria = rubric()["criteria"]
+    criteria[0]["text"] = " One idea\n"
+
+    stored_option = MultipleChoice.model_validate({"options": options}).options[1]
+    stored_criterion = Rubric.model_validate({"criteria": criteria}).criteria[0]
+
+    assert (stored_option.text, stored_option.misconception) == ("Option 1", "A belief")
+    assert stored_criterion.text == "One idea"
+
+
 def option(text="Option", *, correct=False, **fields) -> dict:
     misconception = None if correct else "Misconception"
     return {"text": text, "correct": correct, "misconception": misconception, **fields}
@@ -170,9 +183,27 @@ RIGHT, WRONG = option(correct=True), option()
         ),
         pytest.param([RIGHT, WRONG, WRONG, option(text="")], "at least 1 character", id="no text"),
         pytest.param(
+            [RIGHT, WRONG, WRONG, option(text=" \n\t")], "at least 1 character", id="a blank text"
+        ),
+        pytest.param(
             [RIGHT, WRONG, WRONG, option(misconception="")],
             "at least 1 character",
             id="an empty misconception",
+        ),
+        pytest.param(
+            [RIGHT, WRONG, WRONG, option(misconception="  ")],
+            "at least 1 character",
+            id="a blank misconception",
+        ),
+        pytest.param(
+            [option("A", correct=True), option("B"), option("C"), option("b")],
+            "different texts",
+            id="the same text twice, but for its case",
+        ),
+        pytest.param(
+            [option("A", correct=True), option("B"), option("C"), option(" A\n")],
+            "different texts",
+            id="the correct text twice, but for the space around it",
         ),
         pytest.param(
             [RIGHT, WRONG, WRONG, option(hint="x")], "Extra inputs", id="an unknown field"
@@ -212,6 +243,7 @@ def criteria(*ids: str, **fields) -> list[dict]:
         pytest.param(criteria("K1", "K2", "K3", points=1.5), "valid integer", id="half a point"),
         pytest.param(criteria("K1", "K2", "K3", points="2"), "valid integer", id="text points"),
         pytest.param(criteria("K1", "K2", "K3", text=""), "at least 1 character", id="no text"),
+        pytest.param(criteria("K1", "K2", "K3", text=" "), "at least 1 character", id="blank text"),
     ],
 )
 def test_an_invalid_rubric_is_rejected_v1(items, problem):

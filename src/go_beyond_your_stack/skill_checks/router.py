@@ -8,9 +8,21 @@ from go_beyond_your_stack.db import SessionDep
 from go_beyond_your_stack.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from go_beyond_your_stack.skill_checks.answers import Answer
 from go_beyond_your_stack.skill_checks.commands import start_skill_check, submit_skill_check
-from go_beyond_your_stack.skill_checks.dependencies import CheckLengthDep, QueueGradingDep
-from go_beyond_your_stack.skill_checks.queries import list_skill_checks, read_skill_check
+from go_beyond_your_stack.skill_checks.dependencies import (
+    CheckLengthDep,
+    QueueGradingDep,
+    SkillFilter,
+)
+from go_beyond_your_stack.skill_checks.queries import (
+    count_questions,
+    list_questions,
+    list_skill_checks,
+    read_skill_check,
+)
+from go_beyond_your_stack.skill_checks.questions import QuestionKind
 from go_beyond_your_stack.skill_checks.schemas import (
+    BankedQuestionView,
+    QuestionCountView,
     SkillCheckStart,
     SkillCheckSubmission,
     SkillCheckSummaryView,
@@ -20,6 +32,8 @@ from go_beyond_your_stack.skill_graph.dependencies import SkillGraphDep
 from go_beyond_your_stack.users.dependencies import UserIdPath
 
 router = APIRouter(prefix="/users/{userId}/skill-checks", tags=["user skill checks"])
+# For operators: no user in the path, and only reads. `fill-question-bank` fills the bank.
+question_bank_router = APIRouter(prefix="/question-bank", tags=["question bank"])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -46,7 +60,7 @@ async def create_skill_check(
 async def read_skill_checks(
     user_id: UserIdPath,
     session: SessionDep,
-    skill: int | None = None,
+    skill: SkillFilter = None,
     level: Annotated[int | None, Query(ge=1, le=4)] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
     cursor: str | None = None,
@@ -82,3 +96,24 @@ async def submit_answers(
     """
     answers = [Answer(answer.question, answer.option, answer.text) for answer in body.answers]
     return await submit_skill_check(session, queue_grading, user_id, check_id, answers)
+
+
+@question_bank_router.get("/questions")
+async def read_questions(
+    session: SessionDep,
+    skill: SkillFilter = None,
+    level: Annotated[int | None, Query(ge=1, le=4)] = None,
+    kind: QuestionKind | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
+    cursor: str | None = None,
+) -> Page[BankedQuestionView]:
+    """The questions of the Question Bank with their keys and Rubrics, newest first, for a
+    skill, a level and a kind if given (V4, api.md §2.1).
+    """
+    return await list_questions(session, skill, level, kind, limit, cursor)
+
+
+@question_bank_router.get("/counts")
+async def read_question_counts(session: SessionDep) -> list[QuestionCountView]:
+    """How many questions of each kind the Question Bank holds for each increment (V4)."""
+    return await count_questions(session)

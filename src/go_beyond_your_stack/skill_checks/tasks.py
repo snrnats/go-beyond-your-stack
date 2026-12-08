@@ -21,8 +21,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from go_beyond_your_stack.clock import utc_now
 from go_beyond_your_stack.settings import Settings
 from go_beyond_your_stack.skill_checks.commands import grade_skill_check
-from go_beyond_your_stack.skill_checks.grader import make_grader, outage_model
+from go_beyond_your_stack.skill_checks.grader import make_grader
 from go_beyond_your_stack.skill_checks.grading import Scoring
+from go_beyond_your_stack.skill_checks.llm import outage_model
 from go_beyond_your_stack.skill_graph.graph import SkillGraph
 
 logger = logging.getLogger(__name__)

@@ -20,7 +20,7 @@ This is an **internal** API for skills, goals and AI-graded skill checks. It run
 
 - **Slices.** The API has four feature slices: the skill graph, user skills, user goals and user skill checks. The skill graph slice holds only shared, read-only data (`/skill-graph`), and the other slices read the graph from it. Each user slice owns one root per user (`/users/{userId}/skills`, `…/goals`, `…/skill-checks`) and may own one root without a user id, for data shared by every user (`/goal-templates`, `/question-bank/…`). Endpoints are granular, so a caller fetches only what it shows.
 - **Resources and operations.** Resources are nouns. Anything the user *does* to a step or a check is a named domain operation (`POST …/complete`), so each call reads as the action.
-- **Async.** Only question generation and **Skill Check** grading call the LLM. They return `202 Accepted`, and the client follows the resource they name. Every other call is synchronous.
+- **Async.** Only **Skill Check** grading calls the LLM from a request. It returns `202 Accepted`, and the client follows the resource it names. Every other call is synchronous. Question generation also calls the LLM, but it is not part of the API: an operator runs it as a command (§3.4).
 - **Updated path.** Every goal write that triggers a recalculation (C5, C9) returns the updated goal, with its gap and path (C11). The exception is `PATCH /users/{userId}/skills`: it still recalculates the active goal, but returns only the user's skill entries. A caller that shows the goal reads it from `GET /users/{userId}/goals/current`.
 - **Archived goals** are read-only. Writes to them are rejected.
 - **No idempotency keys.** Creating calls aren't protected against blind retries. A caller that retries after a lost response may repeat the operation, e.g. archive the goal the first call just created (P4) or abandon the skill check it opened (V8). A caller that isn't sure whether a call went through reads the state first.
@@ -33,9 +33,9 @@ Lists that grow without bound are paginated with an opaque cursor: `GET /users/{
 
 - **Request.** `limit` (default 20, at most 100) and `cursor`. Leave `cursor` out for the first page.
 - **Response.** `{items, nextCursor}`. `nextCursor` is `null` on the last page. Pass it unchanged as `cursor` to get the next page.
-- **Order.** Stable and keyset-based, so items written between page requests don't shift or repeat pages. Skill-check history is newest first (start time, then id). Questions are by id.
+- **Order.** Stable and keyset-based, so items written between page requests don't shift or repeat pages. Skill-check history is newest first (start time, then id). Questions are newest first too (time stored, then id).
 - **Filters** (`skill`, `level`, `kind`) are part of the cursor. Sending a cursor with different filters, or a malformed cursor, gives `400 invalid-cursor`. Cursors don't expire. A filter value that matches nothing, such as a skill that isn't in the Skill Graph, gives an empty page, so skill checks for a skill that later left the graph stay listable.
-- **Totals** that don't depend on the page, such as the question counts per skill, level and kind, are returned with every page and cover the whole filtered set.
+- **Totals** are not part of a page. The question counts per skill, level and kind have their own endpoint (§3.4).
 
 ### 2.2 Errors
 
@@ -126,7 +126,7 @@ A goal holds its gap and its path together:
 
 ### 3.4 User skill checks (§6)
 
-Each resource here is one **Skill Check**: one sitting for one increment. The **Question Bank** endpoints are for operators only.
+Each resource here is one **Skill Check**: one sitting for one increment. The **Question Bank** endpoints are for operators only, and they only read: an operator fills the bank with the `fill-question-bank` command, not through the API (V2–V4).
 
 ```
 POST   /users/{userId}/skill-checks                 {skill, level} → 201; skill check + questions, no keys or rubrics   V5–V8
@@ -134,9 +134,12 @@ POST   /users/{userId}/skill-checks/{checkId}/submit   {answers} → 202; the sk
 GET    /users/{userId}/skill-checks/{checkId}       status, MC results, then criteria, score and verdict   V15–V17
 GET    /users/{userId}/skill-checks?skill=&level=&limit=&cursor=   history: date, score, verdict, status   paginated · History
 
-POST   /question-bank/generations                   {skill, level, mc, eb} → 202 {generationId}   operator · V2, V3
-GET    /question-bank/generations/{generationId}   status (running, done), then the report {requested, stored, rejected, errors}   operator · V4
-GET    /question-bank/questions?skill=&level=&kind=&limit=&cursor=   questions with keys and rubrics; counts per skill, level and kind   operator · paginated · V4
+GET    /question-bank/questions?skill=&level=&kind=&limit=&cursor=   questions with keys and rubrics, newest first   operator · paginated · V4
+GET    /question-bank/counts                        [{skill, level, mc, eb}]: how many questions of each kind the bank holds per increment   operator · V4
+```
+
+```
+fill-question-bank --skill ID --level N [--mc N] [--eb N]   prints the report {requested, stored, rejected, errors}   operator · V2–V4
 ```
 
 A skill check needs the increment in the user's current path (V5), so a user with no active goal gets `409 not-in-path`. A pass marks steps done and can change the path (V16); the client reads the updated path from the goal.
