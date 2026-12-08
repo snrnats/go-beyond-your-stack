@@ -91,7 +91,7 @@ Then, I refined the product spec through a structured interview (/grill-with-doc
 - **Choice:** A's design, plus B's file naming. Every slice has the same few files named by role (`router`, `commands`, `queries`, `models`, `schemas`), and the business rules live in modules named after glossary terms, like `gap.py` and `path.py`.
 - **Why:** both versions passed the same acceptance checks, so the choice came down to structure. With A's pure functions and state machine, agents get fast unit tests and can't make an illegal state change. That mattered in practice: B quietly brought an obsolete step back to "todo", which the spec doesn't allow. Building the response in the same transaction is also simpler and more correct than committing and reading again. Returning only an id was ceremony with no payoff. On the other hand, B's fixed file names made it much easier to guess where code lives. The trade-off is that A's functions do a bit more in one place.
 - **Agent's role:** I wrote the two architecture briefs. Claude ran two subagents in separate git worktrees without telling them they were being compared, then checked both, ran the same acceptance script against each, and compared them. I picked the hybrid from its recommendation and asked for the file-naming change.
-- **Commits:**
+- **Commits:** 3435c2ac0dc3d2e4464db4b758096bc24fbc34ad
 - **Looking back:**
 
 ### D1. Title of the decision

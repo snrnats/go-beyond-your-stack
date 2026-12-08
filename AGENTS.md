@@ -26,7 +26,18 @@ Use `uv add` / `uv run`, never pip. Run `make lint test` before you say a change
 - Errors follow the Problem Details conventions in `docs/specs/api.md` §2.2.
 
 ## API testing strategy
-TBD
+
+A practical pyramid on plain pytest: test behaviour through public seams, not implementation details. Every test is fast, deterministic, isolated and safe to run in parallel (`pytest-xdist`).
+
+- **Unit tests (the base, most tests).** Cover the functional core: gap, path, state machines, Rubric and evidence rules, Problem Details mapping. Pure functions, no database, no mocks; build inputs with small factory functions and a tiny Skill Graph fixture. Prefer table-driven `parametrize`; use property-based tests (Hypothesis) for invariants such as "a path never puts a step before its prerequisites".
+- **Integration tests (the middle).** Cover each transaction script and read query against a real PostgreSQL with Alembic migrations applied, never SQLite or a mocked session. Check persisted state, constraints, row locking and that a failed write leaves nothing behind.
+- **API tests (the top, per slice).** Call endpoints over HTTP through the ASGI app (`httpx`). Treat them as contract tests: status codes, response shapes, pagination and Problem Details for every documented error. Cover the happy path and each refusal rule once; leave combinations to unit tests.
+- **End-to-end smoke (very few).** One or two journeys across slices: skills → goal → path → skill check → graded → path updated, and erasure.
+- **Isolation for parallel runs.** Each xdist worker gets its own database, created once per session. Each test runs in a transaction that is rolled back, or uses a fresh random `userId`; no test depends on another test's data or on order. Tests that must commit (concurrency, background jobs) clean up after themselves.
+- **No real network, no real LLM.** Replace the model with pydantic-ai's `TestModel`/`FunctionModel` and block real model requests in tests. Run Procrastinate tasks in-process with its in-memory connector, or call the task function directly. LLM output quality is measured by evals, not by this suite.
+- **Determinism.** Inject the clock and random sources at the edges instead of patching. No `sleep` and no timing assertions; test concurrency with explicit locks and transactions, not races.
+- **Fixtures.** Shared fixtures live in `conftest.py` at the narrowest level that needs them. Keep them explicit and small, and prefer factories over large shared datasets.
+- **Coverage is a floor, not a goal.** Keep it at 80% or higher, with branch coverage, but judge tests by the rules they pin down. Every bug fix adds a test that fails without the fix.
 
 ## AI-powered skill check
 TBD
