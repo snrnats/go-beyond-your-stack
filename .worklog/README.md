@@ -103,7 +103,7 @@ Then, I refined the product spec through a structured interview (/grill-with-doc
 - **Choice:** the model generates them. An operator runs a command for a skill and level, the model drafts the questions, and each one must pass a check before it goes into the bank: a second model call has to pick the right option for a multiple-choice question, and for an explain-back question a strong reference answer has to pass its rubric while a weak one must not.
 - **Why:** I reviewed the existing datasets by hand. None of them had rubrics, which the grading depends on, and the quality of the questions was poor. The generated questions were clearly better, and they are written for our own skills, levels and topics instead of being mapped onto them. Trade-off: filling the bank costs LLM calls and the quality depends on the model, so questions are checked automatically before they are stored and an operator can read the whole bank, with keys and rubrics, to review it.
 - **Agent's role:** I compared the datasets with generated questions myself and made the call. The agent built the generation and the checks, ran them against the real model, and I read the results.
-- **Commits:**
+- **Commits:** b25884233e0450ace9b3ee43b62e5774c28b90184cac7885999b6a1813b8152c
 - **Looking back:**
 
 ### D1. Title of the decision
