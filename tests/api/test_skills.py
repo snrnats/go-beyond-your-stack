@@ -24,7 +24,9 @@ def test_set_skills_and_read_them_back_ap1(database_url, user_id):
         {"skill": 7, "level": 3, "years": 5, "source": "stated"},
         {"skill": 49, "level": 2, "years": 2, "source": "stated"},
     ]
-    with TestClient(create_app(Settings(database_url=database_url))) as client:
+    with TestClient(
+        create_app(Settings(database_url=database_url, recalculate_outdated_goals_on_startup=False))
+    ) as client:
         response = client.patch(
             skills_url(user_id),
             json=[{"skill": 7, "level": 3, "years": 5}, {"skill": 49, "level": 2, "years": 2}],

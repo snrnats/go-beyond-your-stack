@@ -6,6 +6,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from go_beyond_your_stack.db import Base
+from go_beyond_your_stack.goals import models as goals_models
 from go_beyond_your_stack.settings import Settings
 from go_beyond_your_stack.skills import models as skills_models
 from go_beyond_your_stack.users import models as users_models
@@ -15,7 +16,7 @@ if config.config_file_name and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 # Imported for their tables only.
-del skills_models, users_models
+del goals_models, skills_models, users_models
 target_metadata = Base.metadata
 database_url = config.get_main_option("sqlalchemy.url") or Settings().database_url
 

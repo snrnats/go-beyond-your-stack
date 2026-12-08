@@ -57,3 +57,8 @@ def test_goal_template_by_id(graph):
 
 def test_level_name(graph):
     assert graph.level_name(2) == "Working"
+
+
+def test_topic_by_id(graph):
+    assert graph.topic("c") == topic("c", 2, 2, 1)
+    assert graph.topic("missing") is None

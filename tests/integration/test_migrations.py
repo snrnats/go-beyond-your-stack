@@ -4,10 +4,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import NullPool
 
 from go_beyond_your_stack.db import Base
+from go_beyond_your_stack.goals import models as goals_models
 from go_beyond_your_stack.skills import models as skills_models
 from go_beyond_your_stack.users import models as users_models
 
-del skills_models, users_models  # imported for their tables only
+del goals_models, skills_models, users_models  # imported for their tables only
 
 
 def test_migrations_match_the_models(database_url):

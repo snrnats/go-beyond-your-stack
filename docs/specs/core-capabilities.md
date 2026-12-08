@@ -66,7 +66,7 @@ Lists what's missing between the profile and the goal, starting from the skill g
 
 ### Calculation
 
-1. **Required skills.** Start with the goal's **Target Profile**. Add every **Addition**. Then follow **Prerequisites** down the graph: if skill S is required at any level, each prerequisite R of S is required at `minLevel`. When the same skill is required more than once, the highest level wins.
+1. **Required skills.** Start with the goal's **Target Profile**. Add every **Addition**. Then follow **Prerequisites** down the graph, but only from skills the user still has to learn: if skill S is required and its **Effective Level** (step 3) is below its required level, each prerequisite R of S is required at `minLevel`. A skill the user already meets, from a stated level or a transfer, pulls in no prerequisites, and neither does a prerequisite the user already meets. When the same skill is required more than once, the highest level wins.
 2. **Assumed level.** For each required skill T, look at every transfer `X → T` where the user's *stated* level in X is 2 (Working) or higher. A `strong` transfer gives `min(level(X), 2)`. A `partial` transfer gives `min(level(X), 1)`. The assumed level is the best of these. Transfers don't chain: an assumed level never feeds another transfer.
 3. **Effective Level** = max(stated, assumed).
 4. A **Gap Item** is any required skill whose Effective Level is below its required level, minus the **Exclusions**.

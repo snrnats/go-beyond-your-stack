@@ -1,4 +1,5 @@
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,19 +17,19 @@ from go_beyond_your_stack.skill_graph.loader import parse_skill_graph
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(scope="session")
-def database_url(worker_id: str) -> Iterator[str]:
-    """A migrated database for this xdist worker, created once per test session and then dropped.
+@contextmanager
+def _database(name: str, template: str | None = None) -> Generator[str]:
+    """Create a database, migrated or copied from `template`, yield its URL, then drop it.
 
-    It lives on the server of `Settings().database_url` (the `make db` one by default). The
-    random suffix keeps test runs from other checkouts on the same server apart.
+    It lives on the server of `Settings().database_url` (the `make db` one by default). Callers
+    add a random suffix to `name` to keep test runs from other checkouts on the same server apart.
     """
     server = make_url(Settings().database_url)
-    name = f"gbys_test_{worker_id}_{uuid4().hex[:8]}"
     admin = create_engine(server, isolation_level="AUTOCOMMIT", poolclass=NullPool)
+    copy = f' TEMPLATE "{template}"' if template else ""
     try:
         with admin.connect() as connection:
-            connection.execute(text(f'CREATE DATABASE "{name}"'))
+            connection.execute(text(f'CREATE DATABASE "{name}"{copy}'))
     except OperationalError as error:
         admin.dispose()
         pytest.fail(
@@ -37,16 +38,42 @@ def database_url(worker_id: str) -> Iterator[str]:
         )
 
     url = server.set(database=name).render_as_string(hide_password=False)
-    config = Config(REPO_ROOT / "alembic.ini")
-    config.set_main_option("sqlalchemy.url", url)
-    config.attributes["configure_logger"] = False
     try:
-        command.upgrade(config, "head")
+        if not template:
+            config = Config(REPO_ROOT / "alembic.ini")
+            config.set_main_option("sqlalchemy.url", url)
+            config.attributes["configure_logger"] = False
+            command.upgrade(config, "head")
         yield url
     finally:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
         admin.dispose()
+
+
+@pytest.fixture(scope="session")
+def database_url(worker_id: str) -> Iterator[str]:
+    """A migrated database for this xdist worker, created once per test session."""
+    with _database(f"gbys_test_{worker_id}_{uuid4().hex[:8]}") as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
+def empty_database(worker_id: str) -> Iterator[str]:
+    """The name of a migrated database for this xdist worker that no test writes to."""
+    with _database(f"gbys_empty_{worker_id}_{uuid4().hex[:8]}") as url:
+        yield str(make_url(url).database)
+
+
+@pytest.fixture
+def private_database_url(empty_database) -> Iterator[str]:
+    """An empty migrated database for this test alone, copied from `empty_database`.
+
+    For tests whose writes reach every user's data, such as recalculating outdated goals (C9),
+    so they neither change nor see what other tests left behind.
+    """
+    with _database(f"{empty_database}_{uuid4().hex[:8]}", template=empty_database) as url:
+        yield url
 
 
 @pytest.fixture

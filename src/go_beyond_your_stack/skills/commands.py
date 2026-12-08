@@ -4,6 +4,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from go_beyond_your_stack.goals.commands import recalculate_active_goal
 from go_beyond_your_stack.problems import validation_failed
 from go_beyond_your_stack.skill_graph.graph import SkillGraph
 from go_beyond_your_stack.skills.models import SkillEntryRow
@@ -20,10 +21,11 @@ from go_beyond_your_stack.users.commands import lock_user
 async def update_skills(
     session: AsyncSession, graph: SkillGraph, user_id: str, changes: Sequence[SkillChange]
 ) -> list[SkillEntryView]:
-    """Set the listed skills in one all-or-nothing transaction (P2, P3, P5).
+    """Set the listed skills in one all-or-nothing transaction (P2, P3, P5), and recalculate the
+    active goal once (C9).
 
     An invalid change raises `422 validation-failed` and saves nothing. Returns all of the
-    user's entries after the change, by skill id.
+    user's entries after the change, by skill id; the goal is read from the goals slice.
     """
     if problems := change_problems(changes, graph):
         raise validation_failed(problems)
@@ -31,6 +33,7 @@ async def update_skills(
         await lock_user(session, user_id)
         updated = apply_changes(await _load_entries(session, user_id), changes)
         await _save_changes(session, user_id, changes, updated)
+        await recalculate_active_goal(session, graph, user_id)
         return [
             SkillEntryView(skill=e.skill, level=e.level, years=e.years, source=e.source)
             for e in sorted(updated.values(), key=lambda e: e.skill)

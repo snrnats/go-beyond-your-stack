@@ -16,3 +16,11 @@ async def sessions(database_url) -> AsyncIterator[async_sessionmaker[AsyncSessio
     engine = create_async_engine(database_url, poolclass=NullPool)
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()
+
+
+@pytest.fixture
+async def private_sessions(private_database_url) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Like `sessions`, on a database of this test's own (see `private_database_url`)."""
+    engine = create_async_engine(private_database_url, poolclass=NullPool)
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()

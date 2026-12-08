@@ -23,7 +23,9 @@ class ProblemType:
 PROBLEM_TYPES: dict[str, ProblemType] = {
     "malformed-request": ProblemType(400, "The request can't be read"),
     "not-found": ProblemType(404, "The resource was not found"),
+    "no-active-goal": ProblemType(404, "The user has no active goal"),
     "method-not-allowed": ProblemType(405, "The method is not allowed on this resource"),
+    "goal-archived": ProblemType(409, "The goal is archived and can't be changed"),
     "validation-failed": ProblemType(422, "The request has invalid content"),
     "internal-error": ProblemType(500, "The service failed to handle the request"),
     # Any other HTTP error raised by FastAPI or Starlette; it carries that error's own status.

@@ -1,0 +1,141 @@
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from go_beyond_your_stack.goals.models import GoalAdjustmentRow, GoalRow, StepRow
+from go_beyond_your_stack.goals.schemas import (
+    AdjustmentView,
+    CompletionView,
+    GapSnapshot,
+    GapView,
+    GoalSummaryView,
+    GoalTemplateView,
+    GoalView,
+    StepView,
+    TargetSkillView,
+    TopicView,
+)
+from go_beyond_your_stack.problems import ProblemError
+from go_beyond_your_stack.skill_graph.graph import SkillGraph
+
+# `{goalId}` in a path: a goal's id, or `current` for the user's active goal.
+type GoalRef = UUID | Literal["current"]
+
+
+def list_goal_templates(graph: SkillGraph) -> list[GoalTemplateView]:
+    """The Goal Templates with their Target Profiles, in graph order."""
+    return [
+        GoalTemplateView(
+            id=template.id,
+            kind=template.kind,
+            name=template.name,
+            target=[TargetSkillView(skill=t.skill, level=t.level) for t in template.target_profile],
+        )
+        for template in graph.goal_templates
+    ]
+
+
+async def list_goals(session: AsyncSession, user_id: str) -> list[GoalSummaryView]:
+    """The user's goals: the active one first, then the archived ones, newest first. Empty for a
+    user id never seen."""
+    rows = await session.execute(
+        select(GoalRow.id, GoalRow.template_id, GoalRow.status, GoalRow.created_at)
+        .where(GoalRow.user_id == user_id)
+        .order_by(GoalRow.status == "archived", GoalRow.created_at.desc(), GoalRow.id)
+    )
+    return [GoalSummaryView.model_validate(row, from_attributes=True) for row in rows]
+
+
+async def read_goal(
+    session: AsyncSession, graph: SkillGraph, user_id: str, goal_ref: GoalRef
+) -> GoalView:
+    """One of the user's goals with its gap and path (§3, §4); archived goals too.
+
+    Raises `404 not-found` for an unknown id, and `404 no-active-goal` for `current`.
+    """
+    goal_id = await session.scalar(select(GoalRow.id).where(*goal_filter(user_id, goal_ref)))
+    if goal_id is None:
+        raise goal_missing(goal_ref)
+    return await goal_view(session, graph, goal_id)
+
+
+def goal_filter(user_id: str, goal_ref: GoalRef) -> list[ColumnElement[bool]]:
+    """Where-clauses that select the user's goal `goal_ref`."""
+    if goal_ref == "current":
+        return [GoalRow.user_id == user_id, GoalRow.status == "active"]
+    return [GoalRow.user_id == user_id, GoalRow.id == goal_ref]
+
+
+def goal_missing(goal_ref: GoalRef) -> ProblemError:
+    if goal_ref == "current":
+        return ProblemError(code="no-active-goal", detail="The user has no active goal")
+    return ProblemError(code="not-found", detail=f"Goal {goal_ref} not found")
+
+
+async def goal_view(session: AsyncSession, graph: SkillGraph, goal_id: UUID) -> GoalView:
+    """The Goal view of an existing goal. Topic titles, summaries and minutes come from `graph`.
+
+    A step whose Topic is no longer in the graph reads like a placeholder (`topic` null).
+    """
+    goal = (
+        await session.execute(
+            select(
+                GoalRow.id,
+                GoalRow.template_id,
+                GoalRow.status,
+                GoalRow.revision,
+                GoalRow.graph_version,
+                GoalRow.gap,
+            ).where(GoalRow.id == goal_id)
+        )
+    ).one()
+    adjustments = await session.execute(
+        select(
+            GoalAdjustmentRow.skill_id.label("skill"),
+            GoalAdjustmentRow.kind,
+            GoalAdjustmentRow.level,
+        )
+        .where(GoalAdjustmentRow.goal_id == goal_id)
+        .order_by(GoalAdjustmentRow.skill_id)
+    )
+    steps = await session.scalars(
+        select(StepRow).where(StepRow.goal_id == goal_id).order_by(StepRow.position)
+    )
+    snapshot = GapSnapshot.model_validate(goal.gap)
+    return GoalView(
+        id=goal.id,
+        template_id=goal.template_id,
+        status=goal.status,
+        revision=goal.revision,
+        graph_version=goal.graph_version,
+        gap=GapView(
+            items=snapshot.items,
+            covered_skills=snapshot.covered_skills,
+            adjustments=[
+                AdjustmentView.model_validate(a, from_attributes=True) for a in adjustments
+            ],
+        ),
+        steps=[_step_view(graph, step) for step in steps],
+    )
+
+
+def _step_view(graph: SkillGraph, step: StepRow) -> StepView:
+    topic = graph.topic(step.topic_id) if step.topic_id else None
+    completion = (
+        CompletionView(
+            source=step.completion_source, at=step.completed_at, note=step.completion_note
+        )
+        if step.completion_source and step.completed_at
+        else None
+    )
+    return StepView(
+        id=step.id,
+        skill=step.skill_id,
+        level=step.level,
+        topic=TopicView(id=topic.id, title=topic.title, summary=topic.summary) if topic else None,
+        minutes=topic.minutes if topic else None,
+        state=step.state,
+        completion=completion,
+    )

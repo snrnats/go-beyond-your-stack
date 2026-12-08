@@ -101,6 +101,9 @@ class SkillGraph:
         """The Topics of one Skill Increment, in Topic `order`."""
         return self._topics_by_increment.get((skill_id, level), ())
 
+    def topic(self, topic_id: str) -> Topic | None:
+        return self._topics_by_id.get(topic_id)
+
     def goal_template(self, template_id: str) -> GoalTemplate | None:
         return self._goal_templates_by_id.get(template_id)
 
@@ -110,6 +113,10 @@ class SkillGraph:
     @cached_property
     def _skills_by_id(self) -> dict[int, Skill]:
         return {skill.id: skill for skill in self.skills}
+
+    @cached_property
+    def _topics_by_id(self) -> dict[str, Topic]:
+        return {topic.id: topic for topic in self.topics}
 
     @cached_property
     def _goal_templates_by_id(self) -> dict[str, GoalTemplate]:

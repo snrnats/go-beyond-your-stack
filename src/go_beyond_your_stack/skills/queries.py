@@ -18,3 +18,11 @@ async def list_skill_entries(session: AsyncSession, user_id: str) -> list[SkillE
         .order_by(SkillEntryRow.skill_id)
     )
     return [SkillEntryView.model_validate(row, from_attributes=True) for row in rows]
+
+
+async def skill_levels(session: AsyncSession, user_id: str) -> dict[int, int]:
+    """The user's stated level of each skill they have an entry for, by skill id (P2, P3)."""
+    rows = await session.execute(
+        select(SkillEntryRow.skill_id, SkillEntryRow.level).where(SkillEntryRow.user_id == user_id)
+    )
+    return dict(rows.all())

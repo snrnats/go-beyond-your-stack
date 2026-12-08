@@ -13,3 +13,5 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://gbys:gbys@localhost:5433/gbys"  # pragma: allowlist secret
     )
+    # C9: recalculate active goals built from another graph version when the service starts.
+    recalculate_outdated_goals_on_startup: bool = True
