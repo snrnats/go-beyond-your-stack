@@ -6,10 +6,19 @@ from hypothesis import strategies as st
 
 from go_beyond_your_stack.goals.gap import calculate_gap
 from go_beyond_your_stack.goals.path import Increment
-from go_beyond_your_stack.goals.recalculation import recalculate_path
+from go_beyond_your_stack.goals.recalculation import build_new_path, recalculate_path
 from go_beyond_your_stack.goals.steps import Completion, Step
 from go_beyond_your_stack.skill_graph.graph import SkillGraph, TargetSkill
-from tests.unit.goals.factories import AT, ids, item, make_graph, prerequisite, step, topic
+from tests.unit.goals.factories import (
+    AT,
+    ids,
+    item,
+    make_graph,
+    prerequisite,
+    step,
+    topic,
+    transfer,
+)
 from tests.unit.goals.test_path import order_violations
 
 # Skill 2 has Topics a, b at level 1 and none at level 2; skill 3 needs 2 at level 1 and has c.
@@ -202,3 +211,47 @@ def test_a_recalculation_keeps_finished_steps_and_the_order(case, data):
     assert len(ordered) == len(set(ordered))
     assert order_violations(ordered, graph) == []
     assert {s.id for s in worked} <= {s.id for s in steps}
+
+
+# Building a new goal's path (C12, C4, assumption 5). Skill 1 (JavaScript) has Topic j at
+# level 2 and transfers strongly to 2 (TypeScript), which needs 1 at level 2. The target is
+# TypeScript 2 and skill 3 (Node.js) 1.
+NEW_GRAPH = make_graph(
+    prerequisites=[prerequisite(2, 1, 2)],
+    transfers=[transfer(1, 2)],
+    topics=[topic("j", 1, 2), *TOPICS[:2]],
+)
+NEW_TARGET = [TargetSkill(2, 2), TargetSkill(3, 1)]
+
+
+def test_a_new_path_without_earlier_completions_raises_nothing():
+    built = build_new_path(NEW_GRAPH, NEW_TARGET, {}, ids(), {})
+
+    assert built.raised_levels == {}
+    assert built.steps == recalculate_path([], built.gap.items, NEW_GRAPH, ids())
+
+
+def test_a_new_path_is_built_to_a_fixed_point_c12_c4_c5():
+    completion = Completion("user", AT)
+
+    built = build_new_path(NEW_GRAPH, NEW_TARGET, {}, ids(), {"j": completion})
+
+    # j starts done, so JavaScript 2 is finished and raised; then TypeScript is assumed at 2 and
+    # only Node.js 1 is left. Nothing is obsolete.
+    assert built.raised_levels == {1: 2}
+    assert [i.skill for i in built.gap.items] == [3]
+    assert [(s.skill, s.level, s.state) for s in built.steps] == [(3, 1, "todo")]
+
+
+def test_a_new_path_has_no_steps_for_an_increment_that_starts_finished_c12_c4():
+    completion = Completion("user", AT)
+    graph = make_graph(topics=TOPICS)
+
+    built = build_new_path(
+        graph, [TargetSkill(2, 2)], {}, ids(), {"a": completion, "b": completion}
+    )
+
+    # a and b finish skill 2's level 1, so it counts through the profile, not through steps.
+    assert built.raised_levels == {2: 1}
+    assert [(i.skill, i.stated_level) for i in built.gap.items] == [(2, 1)]
+    assert [(s.skill, s.level, s.state) for s in built.steps] == [(2, 2, "todo")]

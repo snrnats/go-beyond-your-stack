@@ -9,10 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from go_beyond_your_stack.goals.commands import (
+    complete_step,
     delete_adjustment,
     recalculate_outdated_goals,
+    reopen_step,
     set_adjustment,
     set_goal,
+    skip_step,
 )
 from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
 from go_beyond_your_stack.goals.models import GoalAdjustmentRow, GoalRow, StepRow
@@ -21,6 +24,7 @@ from go_beyond_your_stack.goals.schemas import CompletionView, GoalView, StepVie
 from go_beyond_your_stack.problems import ProblemError
 from go_beyond_your_stack.skill_graph.graph import Topic
 from go_beyond_your_stack.skills.commands import update_skills
+from go_beyond_your_stack.skills.queries import list_skill_entries
 from go_beyond_your_stack.skills.skill_entries import SkillChange
 from go_beyond_your_stack.users.commands import lock_user
 from go_beyond_your_stack.users.models import UserRow
@@ -62,7 +66,7 @@ async def adjust(sessions, graph, user_id, adjustment, goal_ref="current") -> Go
 
 
 async def mark(sessions, step_id: UUID, state: str) -> None:
-    """Set a step's state directly, as slice 4 will; a done step gets a user completion."""
+    """Set a step's state directly, without the step rules; a done step gets a user completion."""
     done = state == "done"
     async with sessions.begin() as session:
         await session.execute(
@@ -307,19 +311,14 @@ async def test_a_new_goal_starts_topics_done_under_an_archived_goal_as_done(
     # C12
     old = await new_goal(sessions, skill_graph, user_id)
     ts_why = find(old, 2, 1, "ts-why")
-    await mark(sessions, ts_why.id, "done")
+    await complete(sessions, skill_graph, user_id, ts_why.id, note="Read it")
 
     new = await new_goal(sessions, skill_graph, user_id)
 
     copied = find(new, 2, 1, "ts-why")
     assert (copied.topic and copied.topic.id, copied.state) == ("ts-why", "done")
     assert copied.id != ts_why.id
-    assert copied.completion is not None
-    assert (copied.completion.source, copied.completion.at, copied.completion.note) == (
-        "user",
-        DONE_AT,
-        "Read it",
-    )
+    assert copied.completion == CompletionView(source="user", at=NOW, note="Read it")
     assert [s.state for s in new.steps].count("done") == 1
 
 
@@ -470,3 +469,269 @@ async def test_the_database_rejects_an_invalid_row(sessions, skill_graph, user_i
 def step_row(goal_id: UUID, **values) -> StepRow:
     fields = {"id": uuid4(), "goal_id": goal_id, "position": 99, "skill_id": 1, "level": 1}
     return StepRow(**{**fields, "state": "todo", **values})
+
+
+# Progress (§5): complete, skip and reopen a step.
+
+
+async def entries(sessions, user_id) -> list[tuple[int, int, int, str]]:
+    async with sessions() as session:
+        views = await list_skill_entries(session, user_id)
+    return [(e.skill, e.level, e.years, e.source) for e in views]
+
+
+async def complete(sessions, graph, user_id, step_id, note=None) -> GoalView:
+    async with sessions() as session:
+        return await complete_step(session, graph, user_id, "current", step_id, NOW, note)
+
+
+async def reopen(sessions, graph, user_id, step_id) -> GoalView:
+    async with sessions() as session:
+        return await reopen_step(session, graph, user_id, "current", step_id, NOW)
+
+
+def five_ts_topics(skill_graph):
+    """The tiny graph with 5 Topics for TypeScript 1, so one of its steps can be skipped (C2)."""
+    extra = tuple(Topic(f"ts-extra-{n}", 2, 1, 2 + n, f"Extra {n}", 15) for n in (1, 2, 3))
+    return replace(skill_graph, topics=(*skill_graph.topics, *extra))
+
+
+async def test_complete_and_reopen_persist_the_step_and_its_completion(
+    sessions, skill_graph, user_id
+):
+    goal = await new_goal(sessions, skill_graph, user_id)
+    ts_why = find(goal, 2, 1, "ts-why")
+
+    completed = await complete(sessions, skill_graph, user_id, ts_why.id, note="Read it")
+
+    assert find(completed, 2, 1, "ts-why").completion == CompletionView(
+        source="user", at=NOW, note="Read it"
+    )
+    assert completed.revision == 1
+    assert await read(sessions, skill_graph, user_id) == completed
+    reopened = await reopen(sessions, skill_graph, user_id, ts_why.id)
+    assert reopened == await read(sessions, skill_graph, user_id) == goal
+
+
+async def test_skip_persists_the_step(sessions, skill_graph, user_id):
+    graph = five_ts_topics(skill_graph)
+    goal = await new_goal(sessions, graph, user_id)
+
+    async with sessions() as session:
+        returned = await skip_step(
+            session, graph, user_id, goal.id, find(goal, 2, 1, "ts-why").id, NOW
+        )
+
+    assert find(returned, 2, 1, "ts-why").state == "skipped"
+    assert await read(sessions, graph, user_id) == returned
+
+
+async def test_finishing_an_increment_raises_the_skill_entry_without_recalculating_c4(
+    sessions, skill_graph, user_id
+):
+    goal = await new_goal(sessions, skill_graph, user_id)
+
+    returned = await complete(sessions, skill_graph, user_id, find(goal, 1, 1).id)
+
+    assert await entries(sessions, user_id) == [(1, 1, 0, "path")]
+    # JavaScript 1 needs no other change to the gap (C5): same revision and steps, but the gap
+    # is refreshed.
+    assert returned.revision == 1
+    assert summary(returned) == [(1, 1, None, "done"), *summary(goal)[1:]]
+    assert [(i.skill, i.stated_level) for i in returned.gap.items] == [(1, 1), (2, 0), (3, 0)]
+    assert await read(sessions, skill_graph, user_id) == returned
+
+
+async def test_a_raise_that_starts_a_transfer_recalculates_the_path_c5(
+    sessions, skill_graph, user_id
+):
+    async with sessions() as session:
+        await update_skills(session, skill_graph, user_id, [SkillChange(1, 1, 4)])
+    goal = await new_goal(sessions, skill_graph, user_id)
+
+    returned = await complete(sessions, skill_graph, user_id, find(goal, 1, 2).id)
+
+    # JavaScript 2 makes TypeScript 2 assumed: its steps become obsolete in a new revision.
+    assert await entries(sessions, user_id) == [(1, 2, 4, "path")]
+    assert returned.revision == 2
+    assert [i.skill for i in returned.gap.items] == [3]
+    assert {s.state for s in returned.steps if s.skill == 2} == {"obsolete"}
+    assert await read(sessions, skill_graph, user_id) == returned
+
+
+async def test_reopening_never_lowers_the_entry_or_recalculates_c3(sessions, skill_graph, user_id):
+    goal = await new_goal(sessions, skill_graph, user_id)
+    for skill, level in [(1, 1), (1, 2)]:
+        raised = await complete(sessions, skill_graph, user_id, find(goal, skill, level).id)
+
+    returned = await reopen(sessions, skill_graph, user_id, find(goal, 1, 2).id)
+
+    assert await entries(sessions, user_id) == [(1, 2, 0, "path")]
+    assert returned.revision == raised.revision == 2
+    assert returned.gap == raised.gap
+    assert find(returned, 1, 2).state == "todo"
+    assert await read(sessions, skill_graph, user_id) == returned
+
+
+async def assert_refused_and_unchanged(sessions, graph, user_id, change, code) -> None:
+    """`change(session)` raises the problem `code`, and the goal and profile stay as they were."""
+    before = await read(sessions, graph, user_id)
+    entries_before = await entries(sessions, user_id)
+
+    async with sessions() as session:
+        with pytest.raises(ProblemError) as raised:
+            await change(session)
+
+    assert raised.value.code == code
+    assert await read(sessions, graph, user_id) == before
+    assert await entries(sessions, user_id) == entries_before
+
+
+async def test_completing_a_done_step_is_refused_and_saves_nothing(sessions, skill_graph, user_id):
+    goal = await new_goal(sessions, skill_graph, user_id)
+    ts_why = find(goal, 2, 1, "ts-why").id
+    await complete(sessions, skill_graph, user_id, ts_why)
+
+    await assert_refused_and_unchanged(
+        sessions,
+        skill_graph,
+        user_id,
+        lambda session: complete_step(session, skill_graph, user_id, "current", ts_why, NOW),
+        "invalid-step-transition",
+    )
+
+
+async def test_a_skip_over_the_limit_is_refused_and_saves_nothing(sessions, skill_graph, user_id):
+    goal = await new_goal(sessions, skill_graph, user_id)
+    js_1 = find(goal, 1, 1).id
+
+    await assert_refused_and_unchanged(
+        sessions,
+        skill_graph,
+        user_id,
+        lambda session: skip_step(session, skill_graph, user_id, "current", js_1, NOW),
+        "skip-limit",
+    )
+
+
+async def test_an_obsolete_step_is_refused_and_saves_nothing(sessions, skill_graph, user_id):
+    goal = await new_goal(sessions, skill_graph, user_id)
+    await adjust(sessions, skill_graph, user_id, GoalAdjustment(3, "exclusion"))
+    node_1 = find(goal, 3, 1).id
+
+    await assert_refused_and_unchanged(
+        sessions,
+        skill_graph,
+        user_id,
+        lambda session: reopen_step(session, skill_graph, user_id, "current", node_1, NOW),
+        "step-obsolete",
+    )
+
+
+async def test_a_step_of_another_goal_is_not_found(sessions, skill_graph, user_id):
+    old = await new_goal(sessions, skill_graph, user_id)
+    await new_goal(sessions, skill_graph, user_id)
+
+    with pytest.raises(ProblemError) as raised:
+        await complete(sessions, skill_graph, user_id, find(old, 1, 1).id)
+
+    assert raised.value.code == "not-found"
+
+
+async def test_an_archived_goal_refuses_step_changes(sessions, skill_graph, user_id):
+    old = await new_goal(sessions, skill_graph, user_id)
+    await new_goal(sessions, skill_graph, user_id)
+
+    async with sessions() as session:
+        with pytest.raises(ProblemError) as raised:
+            await complete_step(session, skill_graph, user_id, old.id, find(old, 1, 1).id, NOW)
+
+    assert raised.value.code == "goal-archived"
+    assert await read(sessions, skill_graph, user_id, old.id) == old.model_copy(
+        update={"status": "archived"}
+    )
+
+
+async def remove_skill(sessions, graph, user_id, skill: int) -> None:
+    async with sessions() as session:
+        await update_skills(session, graph, user_id, [SkillChange(skill, 0)])
+
+
+async def test_a_new_goal_raises_the_entry_of_an_increment_that_starts_done_c12_c4(
+    sessions, skill_graph, user_id
+):
+    old = await new_goal(sessions, skill_graph, user_id)
+    for topic_id in ("ts-why", "ts-types"):
+        await complete(sessions, skill_graph, user_id, find(old, 2, 1, topic_id).id)
+    await remove_skill(sessions, skill_graph, user_id, 2)
+
+    new = await new_goal(sessions, skill_graph, user_id)
+
+    # TypeScript 1 counts through the profile, so the new path starts at TypeScript 2.
+    assert await entries(sessions, user_id) == [(2, 1, 0, "path")]
+    assert new.revision == 1
+    assert [s.level for s in new.steps if s.skill == 2] == [2]
+    assert next(i for i in new.gap.items if i.skill == 2).stated_level == 1
+    assert await read(sessions, skill_graph, user_id) == new
+
+
+async def test_a_new_goal_is_built_to_a_fixed_point_c12_c4_c5(sessions, skill_graph, user_id):
+    graph = replace(skill_graph, topics=(*skill_graph.topics, Topic("js-2", 1, 2, 1, "JS", 20)))
+    old = await new_goal(sessions, graph, user_id)
+    await complete(sessions, graph, user_id, find(old, 1, 2, "js-2").id)
+    await remove_skill(sessions, graph, user_id, 1)
+
+    new = await new_goal(sessions, graph, user_id)
+
+    # js-2 starts done, so JavaScript is raised to 2, TypeScript is assumed at 2, and only
+    # Node.js is left: revision 1, nothing obsolete.
+    assert await entries(sessions, user_id) == [(1, 2, 0, "path")]
+    assert new.revision == 1
+    assert [i.skill for i in new.gap.items] == [3]
+    assert summary(new) == [(3, 1, None, "todo"), (3, 2, None, "todo"), (3, 3, None, "todo")]
+
+
+async def test_completing_again_after_an_exclusion_doesnt_finish_the_increment_c4(
+    sessions, skill_graph, user_id
+):
+    goal = await new_goal(sessions, skill_graph, user_id)
+    ts_why = find(goal, 2, 1, "ts-why").id
+    await complete(sessions, skill_graph, user_id, ts_why)
+    # Excluding TypeScript makes ts-types obsolete; ts-why stays done.
+    await adjust(sessions, skill_graph, user_id, GoalAdjustment(2, "exclusion"))
+    await reopen(sessions, skill_graph, user_id, ts_why)
+
+    returned = await complete(sessions, skill_graph, user_id, ts_why)
+
+    # ts-types has no done or skipped step, so TypeScript 1 isn't finished.
+    assert await entries(sessions, user_id) == []
+    assert find(returned, 2, 1, "ts-types").state == "obsolete"
+
+
+async def test_two_skips_in_one_increment_serialize_on_the_user_lock_c2(
+    sessions, database_url, skill_graph, user_id
+):
+    graph = five_ts_topics(skill_graph)
+    goal = await new_goal(sessions, graph, user_id)
+    first, second = find(goal, 2, 1, "ts-why").id, find(goal, 2, 1, "ts-types").id
+    impatient = create_async_engine(
+        database_url, poolclass=NullPool, connect_args={"options": "-c lock_timeout=100"}
+    )
+
+    # While the first skip's transaction holds the user lock, the second one waits.
+    async with sessions.begin() as first_skip:
+        await lock_user(first_skip, user_id)
+        async with AsyncSession(impatient) as other:
+            with pytest.raises(OperationalError, match="lock timeout"):
+                await skip_step(other, graph, user_id, "current", second, NOW)
+        await first_skip.execute(update(StepRow).where(StepRow.id == first).values(state="skipped"))
+    await impatient.dispose()
+
+    # Once it has committed, the second skip sees it and is refused.
+    async with sessions() as session:
+        with pytest.raises(ProblemError) as raised:
+            await skip_step(session, graph, user_id, "current", second, NOW)
+
+    assert raised.value.code == "skip-limit"
+    returned = await read(sessions, graph, user_id)
+    assert [s.topic.id for s in returned.steps if s.state == "skipped" and s.topic] == ["ts-why"]

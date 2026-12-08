@@ -26,6 +26,9 @@ PROBLEM_TYPES: dict[str, ProblemType] = {
     "no-active-goal": ProblemType(404, "The user has no active goal"),
     "method-not-allowed": ProblemType(405, "The method is not allowed on this resource"),
     "goal-archived": ProblemType(409, "The goal is archived and can't be changed"),
+    "step-obsolete": ProblemType(409, "The step is obsolete and can't be changed"),
+    "skip-limit": ProblemType(409, "The increment allows no more skipped steps"),
+    "invalid-step-transition": ProblemType(409, "The step can't make this change in its state"),
     "validation-failed": ProblemType(422, "The request has invalid content"),
     "internal-error": ProblemType(500, "The service failed to handle the request"),
     # Any other HTTP error raised by FastAPI or Starlette; it carries that error's own status.

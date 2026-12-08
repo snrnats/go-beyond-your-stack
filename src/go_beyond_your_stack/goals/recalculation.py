@@ -3,10 +3,11 @@
 Building a new path is a recalculation of a path with no steps yet.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from uuid import UUID
 
-from go_beyond_your_stack.goals.gap import GapItem
+from go_beyond_your_stack.goals.gap import Gap, GapItem, calculate_gap
 from go_beyond_your_stack.goals.path import (
     Increment,
     increment_topics,
@@ -14,8 +15,48 @@ from go_beyond_your_stack.goals.path import (
     primary_skills,
     skill_increments,
 )
+from go_beyond_your_stack.goals.progress import raised_level
 from go_beyond_your_stack.goals.steps import FINISHED_STATES, Completion, Step, make_obsolete
-from go_beyond_your_stack.skill_graph.graph import SkillGraph
+from go_beyond_your_stack.skill_graph.graph import SkillGraph, TargetSkill
+
+
+@dataclass(frozen=True)
+class NewPath:
+    """A new goal's gap and steps, and the levels its finished increments raise (C4)."""
+
+    gap: Gap
+    steps: list[Step]
+    raised_levels: dict[int, int]
+
+
+def build_new_path(
+    graph: SkillGraph,
+    target: Iterable[TargetSkill],
+    stated_levels: Mapping[int, int],
+    new_id: Callable[[], UUID],
+    earlier_completions: Mapping[str, Completion],
+) -> NewPath:
+    """The gap and path of a new goal, built to a fixed point (C12, C4, assumption 5).
+
+    A step whose Topic the user completed under an archived goal starts `done` (C12). An
+    increment whose steps all start done raises its skill to the increment's level (C4), which
+    can change the gap (C5): then the gap and path are built again from the raised levels,
+    until nothing more is raised. So a new path has no obsolete steps.
+    """
+    target = tuple(target)
+    raised: dict[int, int] = {}
+    while True:
+        levels = {**stated_levels, **raised}
+        gap = calculate_gap(graph, target, (), levels)
+        steps = recalculate_path([], gap.items, graph, new_id, earlier_completions)
+        more = {
+            increment.skill: level
+            for increment in sorted({Increment(s.skill, s.level) for s in steps})
+            if (level := raised_level(graph, increment, steps, levels.get(increment.skill, 0)))
+        }
+        if not more:
+            return NewPath(gap, steps, raised)
+        raised |= more
 
 
 def recalculate_path(

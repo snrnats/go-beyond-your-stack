@@ -1,17 +1,25 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Path, Response, status
+from fastapi import APIRouter, Path, Query, Response, status
 
 from go_beyond_your_stack.clock import NowDep
 from go_beyond_your_stack.db import SessionDep
-from go_beyond_your_stack.goals.commands import delete_adjustment, set_adjustment, set_goal
+from go_beyond_your_stack.goals.commands import (
+    complete_step,
+    delete_adjustment,
+    reopen_step,
+    set_adjustment,
+    set_goal,
+    skip_step,
+)
 from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
 from go_beyond_your_stack.goals.queries import (
     GoalRef,
     list_goal_templates,
     list_goals,
     read_goal,
+    read_next,
 )
 from go_beyond_your_stack.goals.schemas import (
     AdjustmentChange,
@@ -19,6 +27,8 @@ from go_beyond_your_stack.goals.schemas import (
     GoalSummaryView,
     GoalTemplateView,
     GoalView,
+    NextView,
+    StepCompletion,
 )
 from go_beyond_your_stack.problems import validation_failed
 from go_beyond_your_stack.skill_graph.dependencies import SkillGraphDep
@@ -101,3 +111,57 @@ async def remove_adjustment(
 ) -> GoalView:
     """Delete the goal's adjustment for a skill (G5)."""
     return await delete_adjustment(session, graph, user_id, goal_ref(goal_id), skill_id)
+
+
+@router.post("/{goalId}/steps/{stepId}/complete")
+async def post_complete(
+    user_id: UserIdPath,
+    goal_id: Annotated[str, Path(alias="goalId")],
+    step_id: Annotated[UUID, Path(alias="stepId")],
+    session: SessionDep,
+    graph: SkillGraphDep,
+    now: NowDep,
+    body: StepCompletion | None = None,
+) -> GoalView:
+    """Mark a `todo` step done, with an optional note (C1, C4, C5)."""
+    note = body.note if body else None
+    return await complete_step(session, graph, user_id, goal_ref(goal_id), step_id, now, note)
+
+
+@router.post("/{goalId}/steps/{stepId}/skip")
+async def post_skip(
+    user_id: UserIdPath,
+    goal_id: Annotated[str, Path(alias="goalId")],
+    step_id: Annotated[UUID, Path(alias="stepId")],
+    session: SessionDep,
+    graph: SkillGraphDep,
+    now: NowDep,
+) -> GoalView:
+    """Skip a `todo` step, within the increment's skip limit (C2, C4, C5)."""
+    return await skip_step(session, graph, user_id, goal_ref(goal_id), step_id, now)
+
+
+@router.post("/{goalId}/steps/{stepId}/reopen")
+async def post_reopen(
+    user_id: UserIdPath,
+    goal_id: Annotated[str, Path(alias="goalId")],
+    step_id: Annotated[UUID, Path(alias="stepId")],
+    session: SessionDep,
+    graph: SkillGraphDep,
+    now: NowDep,
+) -> GoalView:
+    """Move a `done` or `skipped` step back to `todo` (C3, C4, C5)."""
+    return await reopen_step(session, graph, user_id, goal_ref(goal_id), step_id, now)
+
+
+@router.get("/{goalId}/next")
+async def get_next(
+    user_id: UserIdPath,
+    goal_id: Annotated[str, Path(alias="goalId")],
+    session: SessionDep,
+    graph: SkillGraphDep,
+    now: NowDep,
+    minutes: Annotated[int | None, Query(ge=1)] = None,
+) -> NextView:
+    """The next step(s) within an optional time budget, and the last activity (C7, C8)."""
+    return await read_next(session, graph, user_id, goal_ref(goal_id), now, minutes)

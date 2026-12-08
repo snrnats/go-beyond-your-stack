@@ -74,6 +74,10 @@ ignore = [
     "PLR0913", # an endpoint lists its parameters and dependencies
     "PLR0917",
 ]
+"src/**/{commands,queries}.py" = [
+    "PLR0913", # a transaction script or query takes its session, graph and the request's values
+    "PLR0917",
+]
 "tests/**/*.py" = [
     "S101",    # assert is fine in tests
     "PLR2004", # magic values are fine in tests

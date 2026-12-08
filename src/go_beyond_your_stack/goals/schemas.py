@@ -29,6 +29,12 @@ class GoalCreate(CamelModel):
     template_id: str
 
 
+class StepCompletion(CamelModel):
+    """Body of `POST …/steps/{stepId}/complete` (C1); the body itself is optional."""
+
+    note: str | None = Field(default=None, max_length=500)
+
+
 class AdjustmentChange(CamelModel):
     """Body of `PUT …/adjustments/{skillId}`: an addition needs a level, an exclusion takes none."""
 
@@ -108,6 +114,15 @@ class GoalView(CamelModel):
     graph_version: str
     gap: GapView
     steps: list[StepView]
+
+
+class NextView(CamelModel):
+    """`GET …/next`: the next step(s) (C7) and the returning user's last activity (C8)."""
+
+    steps: list[StepView]
+    over_budget: bool
+    last_completed: StepView | None
+    days_since_last_activity: int | None
 
 
 class GoalSummaryView(CamelModel):

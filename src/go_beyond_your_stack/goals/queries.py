@@ -1,3 +1,5 @@
+from datetime import datetime
+from operator import attrgetter
 from typing import Literal
 from uuid import UUID
 
@@ -5,6 +7,7 @@ from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from go_beyond_your_stack.goals.models import GoalAdjustmentRow, GoalRow, StepRow
+from go_beyond_your_stack.goals.progress import days_since, next_run
 from go_beyond_your_stack.goals.schemas import (
     AdjustmentView,
     CompletionView,
@@ -13,6 +16,7 @@ from go_beyond_your_stack.goals.schemas import (
     GoalSummaryView,
     GoalTemplateView,
     GoalView,
+    NextView,
     StepView,
     TargetSkillView,
     TopicView,
@@ -59,6 +63,40 @@ async def read_goal(
     if goal_id is None:
         raise goal_missing(goal_ref)
     return await goal_view(session, graph, goal_id)
+
+
+async def read_next(
+    session: AsyncSession,
+    graph: SkillGraph,
+    user_id: str,
+    goal_ref: GoalRef,
+    now: datetime,
+    minutes: int | None = None,
+) -> NextView:
+    """The goal's next step(s) within the `minutes` budget (C7), its last completed step and the
+    whole days since that completion (C8). Reading it never changes the path (AC4).
+
+    Raises `404` like `read_goal`.
+    """
+    goal_id = await session.scalar(select(GoalRow.id).where(*goal_filter(user_id, goal_ref)))
+    if goal_id is None:
+        raise goal_missing(goal_ref)
+    rows = await session.scalars(
+        select(StepRow).where(StepRow.goal_id == goal_id).order_by(StepRow.position)
+    )
+    steps = [_step_view(graph, row) for row in rows]
+    todo = [step for step in steps if step.state == "todo"]
+    run = next_run([step.minutes for step in todo], minutes)
+    completed = [step for step in steps if step.completion]
+    last = max(completed, key=attrgetter("completion.at"), default=None)
+    return NextView(
+        steps=todo[: run.length],
+        over_budget=run.over_budget,
+        last_completed=last,
+        days_since_last_activity=(
+            days_since(last.completion.at, now) if last and last.completion else None
+        ),
+    )
 
 
 def goal_filter(user_id: str, goal_ref: GoalRef) -> list[ColumnElement[bool]]:

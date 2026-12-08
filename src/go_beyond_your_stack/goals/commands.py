@@ -1,7 +1,7 @@
 """Transaction scripts for goals: each takes the user lock first (architecture decision 3)."""
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Sequence
 from datetime import datetime
 from uuid import UUID, uuid4
 
@@ -12,8 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from go_beyond_your_stack.goals.gap import Gap, calculate_gap
 from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment, adjustment_problems
 from go_beyond_your_stack.goals.models import GoalAdjustmentRow, GoalRow, StepRow
+from go_beyond_your_stack.goals.path import Increment, skill_increments
+from go_beyond_your_stack.goals.progress import gap_changes_beyond, raised_level
 from go_beyond_your_stack.goals.queries import GoalRef, goal_filter, goal_missing, goal_view
-from go_beyond_your_stack.goals.recalculation import recalculate_path
+from go_beyond_your_stack.goals.recalculation import build_new_path, recalculate_path
 from go_beyond_your_stack.goals.schemas import (
     CoveredSkillView,
     GapItemView,
@@ -21,9 +23,16 @@ from go_beyond_your_stack.goals.schemas import (
     GoalView,
     TransferCreditView,
 )
-from go_beyond_your_stack.goals.steps import Completion, Step
+from go_beyond_your_stack.goals.steps import (
+    Completion,
+    Step,
+    StepAction,
+    StepRefusedError,
+    change_step,
+)
 from go_beyond_your_stack.problems import ProblemError, validation_failed
 from go_beyond_your_stack.skill_graph.graph import SkillGraph, Transfer
+from go_beyond_your_stack.skills.path_levels import raise_level_from_path
 from go_beyond_your_stack.skills.queries import skill_levels
 from go_beyond_your_stack.users.commands import lock_user
 
@@ -39,10 +48,13 @@ async def set_goal(
 ) -> GoalView:
     """Make a goal from a Goal Template the user's active goal, and build its path (P4, C12).
 
-    The current active goal is archived with its adjustments and path. An unknown template
+    The current active goal is archived with its adjustments and path. The new path is built
+    to a fixed point first (`build_new_path`): the Skill Entries its finished increments raise
+    are saved with it (C4, assumption 5), and it is always revision 1. An unknown template
     raises `422 validation-failed` and saves nothing.
     """
-    if graph.goal_template(template_id) is None:
+    template = graph.goal_template(template_id)
+    if template is None:
         detail = f"Unknown goal template id {template_id!r}"
         raise validation_failed([{"detail": detail, "pointer": "/templateId"}])
     async with session.begin():
@@ -52,6 +64,15 @@ async def set_goal(
             .where(GoalRow.user_id == user_id, GoalRow.status == "active")
             .values(status="archived")
         )
+        new_path = build_new_path(
+            graph,
+            template.target_profile,
+            await skill_levels(session, user_id),
+            uuid4,
+            await _earlier_completions(session, user_id),
+        )
+        for skill_id, level in new_path.raised_levels.items():
+            await raise_level_from_path(session, user_id, skill_id, level)
         goal = GoalRow(
             id=uuid4(),
             user_id=user_id,
@@ -59,11 +80,11 @@ async def set_goal(
             status="active",
             revision=1,
             graph_version=graph.version,
-            gap={},
+            gap=_gap_snapshot(new_path.gap).model_dump(mode="json"),
             created_at=now,
         )
         session.add(goal)
-        await _build_path(session, graph, goal, await _earlier_completions(session, user_id))
+        session.add_all(_step_row(goal.id, n, step) for n, step in enumerate(new_path.steps))
         return await goal_view(session, graph, goal.id)
 
 
@@ -125,6 +146,43 @@ async def delete_adjustment(
         return await goal_view(session, graph, goal.id)
 
 
+async def complete_step(
+    session: AsyncSession,
+    graph: SkillGraph,
+    user_id: str,
+    goal_ref: GoalRef,
+    step_id: UUID,
+    now: datetime,
+    note: str | None = None,
+) -> GoalView:
+    """C1: mark a `todo` step done by the user, with an optional note; then C4 and C5."""
+    return await _change_step(session, graph, user_id, goal_ref, step_id, "complete", now, note)
+
+
+async def skip_step(
+    session: AsyncSession,
+    graph: SkillGraph,
+    user_id: str,
+    goal_ref: GoalRef,
+    step_id: UUID,
+    now: datetime,
+) -> GoalView:
+    """C2: skip a `todo` step within the increment's skip limit; then C4 and C5."""
+    return await _change_step(session, graph, user_id, goal_ref, step_id, "skip", now)
+
+
+async def reopen_step(
+    session: AsyncSession,
+    graph: SkillGraph,
+    user_id: str,
+    goal_ref: GoalRef,
+    step_id: UUID,
+    now: datetime,
+) -> GoalView:
+    """C3: move a `done` or `skipped` step back to `todo`; then C4 and C5."""
+    return await _change_step(session, graph, user_id, goal_ref, step_id, "reopen", now)
+
+
 async def recalculate_active_goal(session: AsyncSession, graph: SkillGraph, user_id: str) -> None:
     """Recalculate the user's active goal, if any, inside the caller's transaction (C9, C10).
 
@@ -176,44 +234,103 @@ async def _writable_goal(session: AsyncSession, user_id: str, goal_ref: GoalRef)
     return goal
 
 
+async def _change_step(
+    session: AsyncSession,
+    graph: SkillGraph,
+    user_id: str,
+    goal_ref: GoalRef,
+    step_id: UUID,
+    action: StepAction,
+    now: datetime,
+    note: str | None = None,
+) -> GoalView:
+    """Change one step of a writable goal (C1-C3); a step that finishes its increment raises the
+    Skill Entry (C4). Reopening never changes the entry (C3).
+
+    A raise refreshes the goal's gap, and recalculates the path only when the gap changes
+    beyond the increment (C5). Raises `404 not-found` for a step not in the goal, and `409` for
+    a change the step rules refuse; nothing is saved then.
+    """
+    async with session.begin():
+        await lock_user(session, user_id)
+        goal = await _writable_goal(session, user_id, goal_ref)
+        rows = await _step_rows(session, goal.id)
+        row = next((row for row in rows if row.id == step_id), None)
+        if row is None:
+            detail = f"Step {step_id} not found in goal {goal.id}"
+            raise ProblemError(code="not-found", detail=detail)
+        increment = Increment(row.skill_id, row.level)
+        increment_steps = [_step(r) for r in rows if Increment(r.skill_id, r.level) == increment]
+        try:
+            changed = change_step(_step(row), action, increment_steps, now, note)
+        except StepRefusedError as error:
+            raise ProblemError(code=error.code, detail=error.detail) from error
+        _save_step(row, changed)
+        after = [changed if step.id == changed.id else step for step in increment_steps]
+        await _raise_skill_entry(session, graph, goal, increment, after)
+        return await goal_view(session, graph, goal.id)
+
+
+async def _raise_skill_entry(
+    session: AsyncSession,
+    graph: SkillGraph,
+    goal: GoalRow,
+    increment: Increment,
+    increment_steps: Sequence[Step],
+) -> None:
+    """C4: raise the Skill Entry when the increment is finished and that raises it, and refresh
+    the goal's gap. The path is recalculated only when the gap changes beyond the increment (C5).
+    """
+    current = (await skill_levels(session, goal.user_id)).get(increment.skill, 0)
+    level = raised_level(graph, increment, increment_steps, current)
+    if level is None:
+        return
+    gap_before = await _calculate_gap(session, graph, goal)
+    await raise_level_from_path(session, goal.user_id, increment.skill, level)
+    gap_after = await _calculate_gap(session, graph, goal)
+    if gap_changes_beyond(
+        increment, skill_increments(gap_before.items), skill_increments(gap_after.items)
+    ):
+        await _recalculate(session, graph, goal)
+    else:
+        goal.gap = _gap_snapshot(gap_after).model_dump(mode="json")
+
+
 async def _recalculate(session: AsyncSession, graph: SkillGraph, goal: GoalRow) -> None:
     """A new revision of the goal's path (C10)."""
     goal.revision += 1
     await _build_path(session, graph, goal)
 
 
-async def _build_path(
-    session: AsyncSession,
-    graph: SkillGraph,
-    goal: GoalRow,
-    earlier_completions: Mapping[str, Completion] | None = None,
-) -> None:
-    """Calculate the gap, rebuild the path from the current steps and save both, with the graph
-    version they were built from. `earlier_completions` only for a goal being set (C12).
-    """
+async def _step_rows(session: AsyncSession, goal_id: UUID) -> list[StepRow]:
+    """The goal's steps in order: the path, then the obsolete steps."""
+    rows = await session.scalars(
+        select(StepRow).where(StepRow.goal_id == goal_id).order_by(StepRow.position)
+    )
+    return list(rows)
+
+
+async def _calculate_gap(session: AsyncSession, graph: SkillGraph, goal: GoalRow) -> Gap:
+    """The goal's gap from its template, adjustments and the user's current Skill Profile."""
     template = graph.goal_template(goal.template_id)
     adjustments = await session.scalars(
         select(GoalAdjustmentRow).where(GoalAdjustmentRow.goal_id == goal.id)
     )
-    gap = calculate_gap(
+    return calculate_gap(
         graph,
         template.target_profile if template else (),
         [GoalAdjustment(a.skill_id, a.kind, a.level) for a in adjustments],
         await skill_levels(session, goal.user_id),
     )
-    rows = {
-        row.id: row
-        for row in await session.scalars(
-            select(StepRow).where(StepRow.goal_id == goal.id).order_by(StepRow.position)
-        )
-    }
-    steps = recalculate_path(
-        [_step(row) for row in rows.values()],
-        gap.items,
-        graph,
-        uuid4,
-        earlier_completions,
-    )
+
+
+async def _build_path(session: AsyncSession, graph: SkillGraph, goal: GoalRow) -> None:
+    """Calculate the gap, rebuild the path from the current steps and save both, with the graph
+    version they were built from.
+    """
+    gap = await _calculate_gap(session, graph, goal)
+    rows = {row.id: row for row in await _step_rows(session, goal.id)}
+    steps = recalculate_path([_step(row) for row in rows.values()], gap.items, graph, uuid4)
     for position, step in enumerate(steps):
         if row := rows.get(step.id):
             row.position = position
@@ -252,6 +369,15 @@ def _completion(row: StepRow) -> Completion | None:
 
 def _step(row: StepRow) -> Step:
     return Step(row.id, row.skill_id, row.level, row.topic_id, row.state, _completion(row))
+
+
+def _save_step(row: StepRow, step: Step) -> None:
+    """Copy a changed step's state and completion to its row."""
+    completion = step.completion
+    row.state = step.state
+    row.completion_source = completion.source if completion else None
+    row.completed_at = completion.at if completion else None
+    row.completion_note = completion.note if completion else None
 
 
 def _step_row(goal_id: UUID, position: int, step: Step) -> StepRow:

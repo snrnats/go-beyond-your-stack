@@ -53,7 +53,7 @@ Statuses and problem codes:
 - `400` for a request that can't be read: malformed JSON, or an invalid cursor (`invalid-cursor`). An invalid query or path parameter is `422 validation-failed`.
 - `404 not-found` for an unknown id inside a user's data (goal, step, skill check) or in the Skill Graph, and `404 no-active-goal` when `current` is used and the user has none.
 - `422 validation-failed` for a readable request with invalid content: unknown skill or template id, level out of range, the same skill twice in one bulk update, malformed `userId`. It carries an `errors` extension listing every problem found, not only the first: `[{detail, pointer}]` for the body, where `pointer` is a JSON Pointer such as `/2/level`, or `[{detail, parameter}]` for a path or query parameter.
-- `409` for a domain rule that refuses the change: `skip-limit` (C2), `step-obsolete` (C6), `goal-archived`, `not-in-path` (V5), `no-questions` (V6), `skill-check-closed` (answers already submitted, or the check was abandoned).
+- `409` for a domain rule that refuses the change: `skip-limit` (C2), `step-obsolete` (C6), `invalid-step-transition` (a step change its state doesn't allow, e.g. completing a skipped step), `goal-archived`, `not-in-path` (V5), `no-questions` (V6), `skill-check-closed` (answers already submitted, or the check was abandoned).
 
 Example:
 
