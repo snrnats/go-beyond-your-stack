@@ -79,6 +79,18 @@ Then, I refined the product spec through a structured interview (/grill-with-doc
 - **Choice:** PostgreSQL, using `jsonb` for the parts that are really documents, such as Rubrics and grading results. A learning path is stored as plain tables with a revision number, and writes for one user take a row lock so they never step on each other.
 - **Why:** this is an internal API that returns fine-grained data, and nothing in the spec needs the high volume where a document store would shine. Relational tables give more freedom as the product changes, while `jsonb` still covers the document-shaped data.
 - **Agent's role:** the agent listed the architecture components with options, then designed and compared both schemas. I made the decision.
+- **Commits:** 9b1061bc08649b843d6c680c6539da9e79e1362e
+- **Looking back:**
+
+### D4. API architecture: vertical slices, with business rules kept apart from the database
+
+- **When:** day 4
+- **Area:** architecture
+- **Context:** before writing real code, I wanted to settle how the service is organised. Coding agents will write most of it, so the layout has to be easy for a person to follow and hard for an agent to get wrong.
+- **Options considered:** I gave two agents the same first slice, "Skill profile", and a different architecture each. Both used vertical slices, one package per feature. Version A wrote each use case as one plain function: lock the user, load the data, run the business rules as pure functions, save, and return the response. It also modelled step states as an explicit state machine. Version B split each slice into commands and queries: a command saves and returns only an id, then a separate query builds the response.
+- **Choice:** A's design, plus B's file naming. Every slice has the same few files named by role (`router`, `commands`, `queries`, `models`, `schemas`), and the business rules live in modules named after glossary terms, like `gap.py` and `path.py`.
+- **Why:** both versions passed the same acceptance checks, so the choice came down to structure. With A's pure functions and state machine, agents get fast unit tests and can't make an illegal state change. That mattered in practice: B quietly brought an obsolete step back to "todo", which the spec doesn't allow. Building the response in the same transaction is also simpler and more correct than committing and reading again. Returning only an id was ceremony with no payoff. On the other hand, B's fixed file names made it much easier to guess where code lives. The trade-off is that A's functions do a bit more in one place.
+- **Agent's role:** I wrote the two architecture briefs. Claude ran two subagents in separate git worktrees without telling them they were being compared, then checked both, ran the same acceptance script against each, and compared them. I picked the hybrid from its recommendation and asked for the file-naming change.
 - **Commits:**
 - **Looking back:**
 

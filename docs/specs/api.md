@@ -13,12 +13,12 @@ This is an **internal** API for skills, goals and AI-graded skill checks. It run
 - **Users live elsewhere.** The user API creates, names, authenticates and deletes **Users**. This API never does. It only keeps learning data per user: **Skill Entries**, **Goals** with their **Learning Paths**, **Skill Checks** and **Verifications**.
 - **User id.** Every user-specific resource is keyed by `userId`, an opaque string issued by the user API. This API doesn't parse it, generate it or check it against the user API.
 - **Implicit start.** There is no "create user" call. Data for a `userId` appears on its first write. Reading a `userId` that has no data returns an empty list, not `404`, because "never seen" and "has nothing yet" are the same thing here.
-- **Erasure.** When the user API deletes a user, its caller erases that user's data here with one `DELETE` (see [§3.4](#34-erasing-a-user)). Nothing else removes a user's data.
+- **Erasure.** When the user API deletes a user, its caller erases that user's data here with one `DELETE` (see [§3.5](#35-erasing-a-user)). Nothing else removes a user's data.
 - **Trust.** Authentication and per-user authorization happen before a request reaches this API. A caller that passes a `userId` is trusted to act for that user. Operator endpoints have their own paths so the gateway can restrict them to operator callers.
 
 ## 2. Conventions
 
-- **Slices.** The API has three feature slices: user skills, user goals and user skill checks. Each slice owns one root without a user id, for data shared by every user (`/skill-graph`, `/goal-templates`, `/question-bank/…`), and one root per user (`/users/{userId}/skills`, `…/goals`, `…/skill-checks`). Endpoints are granular, so a caller fetches only what it shows.
+- **Slices.** The API has four feature slices: the skill graph, user skills, user goals and user skill checks. The skill graph slice holds only shared, read-only data (`/skill-graph`), and the other slices read the graph from it. Each user slice owns one root per user (`/users/{userId}/skills`, `…/goals`, `…/skill-checks`) and may own one root without a user id, for data shared by every user (`/goal-templates`, `/question-bank/…`). Endpoints are granular, so a caller fetches only what it shows.
 - **Resources and operations.** Resources are nouns. Anything the user *does* to a step or a check is a named domain operation (`POST …/complete`), so each call reads as the action.
 - **Async.** Only question generation and **Skill Check** grading call the LLM. They return `202 Accepted`, and the client follows the resource they name. Every other call is synchronous.
 - **Updated path.** Every write that triggers a recalculation (C5, C9) returns the updated goal, with its gap and path (C11).
@@ -75,10 +75,17 @@ Content-Type: application/problem+json
 
 ## 3. Feature slices
 
-### 3.1 User skills (§1, §2)
+### 3.1 Skill graph (§1)
+
+The curated **Skill Graph**, the same for every user. It is loaded at startup and never changes while the service runs, so this slice only reads. Every other slice uses the graph through it, and it depends on no other slice.
 
 ```
 GET    /skill-graph                                 skills with prerequisites and transfers; graph version and level names   §1
+```
+
+### 3.2 User skills (§2)
+
+```
 GET    /users/{userId}/skills                       the user's skill entries with source and current Verification; empty for a new userId   P1, P2
 PATCH  /users/{userId}/skills                       [{skill, level, years}] → updated entries and the updated goal   P2, P3, P5
 ```
@@ -89,7 +96,7 @@ The bulk update sets each listed skill and leaves unlisted skills as they are. L
 
 The user's active goal is not part of this slice. Read it from `GET /users/{userId}/goals/current`.
 
-### 3.2 User goals (§1–§5)
+### 3.3 User goals (§1–§5)
 
 `GET /goal-templates` lists **Goal Templates**: the catalogue a user picks from. `/users/{userId}/goals` holds that user's own **Goals**, each made from a template. `{goalId}` is `current` for the active goal.
 
@@ -116,7 +123,7 @@ A goal holds its gap and its path together:
 
 `next` returns the next step(s) within the budget, `overBudget`, the last completed step, and `daysSinceLastActivity`. That covers both "what's next" and the returning user (C8).
 
-### 3.3 User skill checks (§6)
+### 3.4 User skill checks (§6)
 
 Each resource here is one **Skill Check**: one sitting for one increment. The **Question Bank** endpoints are for operators only.
 
@@ -133,7 +140,7 @@ GET    /question-bank/questions?skill=&level=&kind=&limit=&cursor=   questions w
 
 A skill check needs the increment in the user's current path (V5), so a user with no active goal gets `409 not-in-path`. A pass marks steps done and can change the path (V16); the client reads the updated path from the goal.
 
-### 3.4 Erasing a user
+### 3.5 Erasing a user
 
 ```
 DELETE /users/{userId}                              erase all of the user's learning data → 204   P6
