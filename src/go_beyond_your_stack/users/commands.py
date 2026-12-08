@@ -1,3 +1,4 @@
+from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,3 +16,15 @@ async def lock_user(session: AsyncSession, user_id: str) -> None:
     await session.execute(
         upsert.on_conflict_do_update(index_elements=[UserRow.id], set_={"id": upsert.excluded.id})
     )
+
+
+async def erase_user(session: AsyncSession, user_id: str) -> None:
+    """Erase all of the user's learning data in one transaction (P6); a user with none is fine.
+
+    Like every write, it takes the user lock first, so it waits for an in-flight write of the
+    same user, even a first one that hasn't committed its row yet. Deleting the row in the same
+    transaction then cascades to everything that hangs from it, so nothing is left behind.
+    """
+    async with session.begin():
+        await lock_user(session, user_id)
+        await session.execute(delete(UserRow).where(UserRow.id == user_id))

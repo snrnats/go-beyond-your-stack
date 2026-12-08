@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from go_beyond_your_stack.main import create_app
 from go_beyond_your_stack.settings import Settings
+from tests.api.helpers import start
 
 
 @pytest.fixture
@@ -23,4 +24,12 @@ def settings(tmp_path, graph_data, database_url) -> Settings:
 @pytest.fixture
 def client(settings):
     with TestClient(create_app(settings)) as client:
+        yield client
+
+
+@pytest.fixture
+def example_client(database_url):
+    """On the real example graph, for the acceptance tests that name real skills."""
+    settings = Settings(database_url=database_url, recalculate_outdated_goals_on_startup=False)
+    with start(settings) as client:
         yield client

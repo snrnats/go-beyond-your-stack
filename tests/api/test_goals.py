@@ -1,16 +1,21 @@
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from fastapi.testclient import TestClient
 
 from go_beyond_your_stack.clock import utc_now
-from go_beyond_your_stack.main import create_app
-from go_beyond_your_stack.settings import Settings
-
-PROBLEMS = "https://go-beyond-your-stack.internal/problems/"
-NOW = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
+from tests.api.helpers import (
+    NOW,
+    assert_problem,
+    change_step,
+    goals_url,
+    item_skills,
+    new_goal,
+    set_skills,
+    start,
+    step_url,
+)
 
 # The tiny graph (tests/conftest.py) plus Express (4), which needs HTTP (5) at level 1. Both 2
 # (TypeScript) and 3 (Node.js) need 1 (JavaScript) at level 2; 1 -> 2 is a strong transfer.
@@ -23,53 +28,10 @@ def graph_data(graph_data):
     return graph_data
 
 
-def start(settings: Settings) -> TestClient:
-    app = create_app(settings)
-    app.dependency_overrides[utc_now] = lambda: NOW
-    return TestClient(app)
-
-
 @pytest.fixture
 def client(settings):
     with start(settings) as client:
         yield client
-
-
-@pytest.fixture
-def example_client(database_url):
-    """On the real example graph, for the acceptance tests that name real skills."""
-    settings = Settings(database_url=database_url, recalculate_outdated_goals_on_startup=False)
-    with start(settings) as client:
-        yield client
-
-
-def goals_url(user_id: str, *path: object) -> str:
-    return "/".join([f"/users/{user_id}/goals", *map(str, path)])
-
-
-def set_skills(client, user_id, *entries: tuple[int, int]) -> None:
-    response = client.patch(
-        f"/users/{user_id}/skills", json=[{"skill": s, "level": lv} for s, lv in entries]
-    )
-    assert response.status_code == 200
-
-
-def new_goal(client, user_id, template_id="backend-node") -> dict:
-    response = client.post(goals_url(user_id), json={"templateId": template_id})
-    assert response.status_code == 201
-    return response.json()
-
-
-def item_skills(goal: dict) -> list[int]:
-    return [item["skill"] for item in goal["gap"]["items"]]
-
-
-def assert_problem(response, status: int, code: str) -> dict:
-    assert response.status_code == status
-    assert response.headers["content-type"] == "application/problem+json"
-    body = response.json()
-    assert body["type"] == PROBLEMS + code
-    return body
 
 
 def test_goal_templates_are_listed_with_their_target_profiles(client):
@@ -410,16 +372,6 @@ def test_deleting_a_missing_adjustment_is_not_found(client, user_id):
 
 
 # Progress (§5): complete, skip, reopen and next.
-
-
-def step_url(user_id: str, step: dict, action: str, goal_id="current") -> str:
-    return goals_url(user_id, goal_id, "steps", step["id"], action)
-
-
-def change_step(client, user_id, step: dict, action: str, **kwargs) -> dict:
-    response = client.post(step_url(user_id, step, action), **kwargs)
-    assert response.status_code == 200
-    return response.json()
 
 
 def find_step(goal: dict, skill: int, level: int, topic: str | None = None) -> dict:

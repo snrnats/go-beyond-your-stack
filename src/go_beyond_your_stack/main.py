@@ -11,6 +11,7 @@ from go_beyond_your_stack.settings import Settings
 from go_beyond_your_stack.skill_graph import router as skill_graph_router
 from go_beyond_your_stack.skill_graph.loader import load_skill_graph
 from go_beyond_your_stack.skills import router as skills_router
+from go_beyond_your_stack.users import router as users_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(skills_router.router)
     app.include_router(goals_router.goal_templates_router)
     app.include_router(goals_router.router)
+    app.include_router(users_router.router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
