@@ -97,6 +97,8 @@ class CompletionView(CamelModel):
 
 
 class StepView(CamelModel):
+    """A Step. `verified` says whether the user has a current Verification for its increment."""
+
     id: UUID
     skill: int
     level: int
@@ -104,6 +106,7 @@ class StepView(CamelModel):
     minutes: int | None
     state: StepState
     completion: CompletionView | None
+    verified: bool
 
 
 class GoalView(CamelModel):

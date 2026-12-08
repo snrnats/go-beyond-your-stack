@@ -130,7 +130,7 @@ Each resource here is one **Skill Check**: one sitting for one increment. The **
 
 ```
 POST   /users/{userId}/skill-checks                 {skill, level} → 201; skill check + questions, no keys or rubrics   V5–V8
-POST   /users/{userId}/skill-checks/{checkId}/submit   {answers} → 202; status "grading"          V9–V12, V20
+POST   /users/{userId}/skill-checks/{checkId}/submit   {answers} → 202; the skill check, status "grading"   V9–V12, V20
 GET    /users/{userId}/skill-checks/{checkId}       status, MC results, then criteria, score and verdict   V15–V17
 GET    /users/{userId}/skill-checks?skill=&level=&limit=&cursor=   history: date, score, verdict, status   paginated · History
 
@@ -147,7 +147,7 @@ A skill check needs the increment in the user's current path (V5), so a user wit
 DELETE /users/{userId}                              erase all of the user's learning data → 204   P6
 ```
 
-One call erases everything this API keeps for the user: skill entries, active and archived goals with their adjustments and paths, skill checks with their logs, and Verifications. The service stops regrading the user's pending skill checks first, and nothing is recalculated on the way. The erase is idempotent: erasing a user with no data also returns `204`, so a caller that fails can simply repeat it. A later write with the same `userId` starts from empty. This API still never creates or manages users; it only drops their learning data.
+One call erases everything this API keeps for the user: skill entries, active and archived goals with their adjustments and paths, skill checks with their logs, and Verifications. Regrading of the user's pending skill checks stops with it: a grading job that finds its skill check gone ends without writing anything. Nothing is recalculated on the way. The erase is idempotent: erasing a user with no data also returns `204`, so a caller that fails can simply repeat it. A later write with the same `userId` starts from empty. This API still never creates or manages users; it only drops their learning data.
 
 ## 4. Assumptions (please confirm)
 

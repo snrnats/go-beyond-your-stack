@@ -32,6 +32,7 @@ PROBLEM_TYPES: dict[str, ProblemType] = {
     "invalid-step-transition": ProblemType(409, "The step can't make this change in its state"),
     "not-in-path": ProblemType(409, "The increment is not in the user's current path"),
     "no-questions": ProblemType(409, "No questions are available for this increment"),
+    "skill-check-closed": ProblemType(409, "The skill check takes no answers any more"),
     "validation-failed": ProblemType(422, "The request has invalid content"),
     "internal-error": ProblemType(500, "The service failed to handle the request"),
     # Any other HTTP error raised by FastAPI or Starlette; it carries that error's own status.

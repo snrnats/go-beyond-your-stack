@@ -5,6 +5,8 @@ from uuid import UUID
 from pydantic import Field
 
 from go_beyond_your_stack.schemas import CamelModel
+from go_beyond_your_stack.skill_checks.answers import MAX_ANSWER_LENGTH, OPTIONS
+from go_beyond_your_stack.skill_checks.grading import CriterionOutcome, Verdict
 from go_beyond_your_stack.skill_checks.skill_check import SkillCheckStatus
 
 
@@ -15,21 +17,79 @@ class SkillCheckStart(CamelModel):
     level: int = Field(ge=1, le=4)
 
 
+class AnswerSubmission(CamelModel):
+    """One answer of a submit: the index of the chosen `option` for a multiple-choice
+    question, or the `text` for an explain-back one.
+    """
+
+    question: UUID
+    option: int | None = Field(default=None, ge=OPTIONS[0], le=OPTIONS[-1])
+    text: str | None = Field(default=None, max_length=MAX_ANSWER_LENGTH)
+
+
+class SkillCheckSubmission(CamelModel):
+    """Body of `POST …/skill-checks/{checkId}/submit`. A question left out is unanswered."""
+
+    answers: list[AnswerSubmission]
+
+
+class MultipleChoiceResultView(CamelModel):
+    """The result of an MC question (V15): the option the user chose (null when unanswered),
+    the correct one, and the misconception the chosen option stands for when it was wrong.
+    """
+
+    chosen: int | None
+    correct: int
+    misconception: str | None
+
+
+class CriterionResultView(CamelModel):
+    """One Criterion of a graded explain-back answer (V15).
+
+    `evidence` is the passage of the user's own answer that shows a `met` Criterion. `reason`
+    says what the answer misses on a `not_met` one, and is the only text the LLM wrote; it is
+    null for an answer too short to grade (V12). A `not_assessed` Criterion has neither (V11).
+    """
+
+    id: str
+    text: str
+    points: int
+    result: CriterionOutcome
+    evidence: str | None
+    reason: str | None
+
+
+class ExplainBackResultView(CamelModel):
+    """The result of an EB question (V15): the user's answer (null when unanswered), and its
+    Criteria once the answer is graded.
+    """
+
+    answer: str | None
+    criteria: list[CriterionResultView] | None
+
+
 class MultipleChoiceQuestionView(CamelModel):
-    """An MC question as the user sees it (V7). An option's index in `options` is its identity."""
+    """An MC question as the user sees it (V7). An option's index in `options` is its identity.
+
+    `result` is null until the answers are submitted.
+    """
 
     id: UUID
     kind: Literal["mc"]
     prompt: str
     options: list[str]
+    result: MultipleChoiceResultView | None
 
 
 class ExplainBackQuestionView(CamelModel):
-    """An EB question as the user sees it (V7)."""
+    """An EB question as the user sees it (V7). `result` is null until the answers are
+    submitted.
+    """
 
     id: UUID
     kind: Literal["eb"]
     prompt: str
+    result: ExplainBackResultView | None
 
 
 type QuestionView = Annotated[
@@ -38,13 +98,17 @@ type QuestionView = Annotated[
 
 
 class SkillCheckSummaryView(CamelModel):
-    """A Skill Check in the user's history."""
+    """A Skill Check in the user's history. `score`, from 0 to 1, and `verdict` are null until
+    it is `graded`.
+    """
 
     id: UUID
     skill: int
     level: int
     status: SkillCheckStatus
     started_at: datetime
+    score: float | None
+    verdict: Verdict | None
 
 
 class SkillCheckView(SkillCheckSummaryView):

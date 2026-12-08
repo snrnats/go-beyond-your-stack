@@ -6,11 +6,13 @@ from fastapi import APIRouter, Path, Query, Response, status
 from go_beyond_your_stack.clock import NowDep
 from go_beyond_your_stack.db import SessionDep
 from go_beyond_your_stack.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
-from go_beyond_your_stack.skill_checks.commands import start_skill_check
-from go_beyond_your_stack.skill_checks.dependencies import CheckLengthDep
+from go_beyond_your_stack.skill_checks.answers import Answer
+from go_beyond_your_stack.skill_checks.commands import start_skill_check, submit_skill_check
+from go_beyond_your_stack.skill_checks.dependencies import CheckLengthDep, QueueGradingDep
 from go_beyond_your_stack.skill_checks.queries import list_skill_checks, read_skill_check
 from go_beyond_your_stack.skill_checks.schemas import (
     SkillCheckStart,
+    SkillCheckSubmission,
     SkillCheckSummaryView,
     SkillCheckView,
 )
@@ -61,5 +63,22 @@ async def read_one_skill_check(
     check_id: Annotated[UUID, Path(alias="checkId")],
     session: SessionDep,
 ) -> SkillCheckView:
-    """The Skill Check with its questions, without answer keys or Rubrics (V7)."""
+    """The Skill Check with its questions, and once its answers are submitted their results:
+    MC at once, then the Criteria, the score and the verdict (V7, V15).
+    """
     return await read_skill_check(session, user_id, check_id)
+
+
+@router.post("/{checkId}/submit", status_code=status.HTTP_202_ACCEPTED)
+async def submit_answers(
+    user_id: UserIdPath,
+    check_id: Annotated[UUID, Path(alias="checkId")],
+    body: SkillCheckSubmission,
+    session: SessionDep,
+    queue_grading: QueueGradingDep,
+) -> SkillCheckView:
+    """Submit the answers to an open Skill Check: the MC ones are scored at once, and grading
+    goes on in the background; follow the Skill Check (V9, V15, V20).
+    """
+    answers = [Answer(answer.question, answer.option, answer.text) for answer in body.answers]
+    return await submit_skill_check(session, queue_grading, user_id, check_id, answers)

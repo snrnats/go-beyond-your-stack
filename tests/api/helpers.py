@@ -1,8 +1,12 @@
 """Plain helpers for the API tests: a client on a fixed clock, URLs and common requests."""
 
+import functools
 from datetime import UTC, datetime
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from procrastinate.testing import InMemoryConnector
+from pydantic_ai.models import Model
 
 from go_beyond_your_stack.clock import utc_now
 from go_beyond_your_stack.main import create_app
@@ -12,11 +16,61 @@ PROBLEMS = "https://go-beyond-your-stack.internal/problems/"
 NOW = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
 
 
-def start(settings: Settings) -> TestClient:
-    """A client for an app whose clock is stopped at `NOW`."""
-    app = create_app(settings)
+def make_settings(database_url: str, **changes: object) -> Settings:
+    """Settings for an app under test, on the test database.
+
+    Startup doesn't recalculate other tests' goals (only the C9 test turns that on), no worker
+    runs by itself (a test runs the queued jobs with `run_queued_jobs`), and a call the LLM
+    didn't answer is retried without waiting.
+    """
+    values = {
+        "database_url": database_url,
+        "recalculate_outdated_goals_on_startup": False,
+        "run_worker": False,
+        "llm_retry_delay_seconds": 0,
+        **changes,
+    }
+    return Settings.model_validate(values)
+
+
+def make_app(
+    settings: Settings,
+    grader_model: Model | None = None,
+    queue_connector: InMemoryConnector | None = None,
+) -> FastAPI:
+    """An app whose clock is stopped at `NOW` and whose grading queue is in memory.
+
+    `grader_model` stands in for the LLM that grades. `queue_connector` is the queue of an
+    earlier app, for an app that takes over its jobs as a restarted service would.
+    """
+    app = create_app(
+        settings, grader_model=grader_model, queue_connector=queue_connector or InMemoryConnector()
+    )
     app.dependency_overrides[utc_now] = lambda: NOW
-    return TestClient(app)
+    return app
+
+
+def start(
+    settings: Settings,
+    grader_model: Model | None = None,
+    queue_connector: InMemoryConnector | None = None,
+) -> TestClient:
+    """A client for `make_app`."""
+    return TestClient(make_app(settings, grader_model, queue_connector))
+
+
+def run_queued_jobs(client: TestClient) -> None:
+    """Run the jobs the app's queue holds that are due, as its worker would, and return."""
+    app = client.app
+    assert isinstance(app, FastAPI)
+    assert client.portal is not None
+    worker = functools.partial(
+        app.state.queue.run_worker_async,
+        wait=False,
+        install_signal_handlers=False,
+        listen_notify=False,
+    )
+    client.portal.call(worker)
 
 
 def goals_url(user_id: str, *path: object) -> str:

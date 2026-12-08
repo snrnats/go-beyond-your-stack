@@ -1,8 +1,11 @@
+import functools
 from typing import Annotated
 
 from fastapi import Depends, Request
 
+from go_beyond_your_stack.skill_checks.commands import QueueGrading
 from go_beyond_your_stack.skill_checks.questions import CheckLength
+from go_beyond_your_stack.skill_checks.tasks import queue_grading
 
 
 def get_check_length(request: Request) -> CheckLength:
@@ -10,4 +13,12 @@ def get_check_length(request: Request) -> CheckLength:
     return request.app.state.check_length
 
 
+def get_queue_grading(request: Request) -> QueueGrading:
+    """Queues the grading job of a submitted Skill Check on the queue made at startup (see
+    `main.lifespan`).
+    """
+    return functools.partial(queue_grading, request.app.state.queue)
+
+
 CheckLengthDep = Annotated[CheckLength, Depends(get_check_length)]
+QueueGradingDep = Annotated[QueueGrading, Depends(get_queue_grading)]

@@ -29,6 +29,7 @@ from go_beyond_your_stack.goals.steps import (
     StepAction,
     StepRefusedError,
     change_step,
+    complete_by_check,
 )
 from go_beyond_your_stack.problems import ProblemError, validation_failed
 from go_beyond_your_stack.skill_graph.graph import SkillGraph, Transfer
@@ -192,6 +193,42 @@ async def recalculate_active_goal(session: AsyncSession, graph: SkillGraph, user
     goal = await session.scalar(select(GoalRow).where(*goal_filter(user_id, "current")))
     if goal is not None:
         await _recalculate(session, graph, goal)
+
+
+async def complete_increment_by_check(
+    session: AsyncSession,
+    graph: SkillGraph,
+    user_id: str,
+    skill_id: int,
+    level: int,
+    now: datetime,
+) -> None:
+    """V16: mark the `todo` steps of the increment `(skill_id, level)` in the user's active goal
+    `done` by a passed Skill Check; then C4 and C5. `skipped` steps stay skipped.
+
+    Nothing changes when the increment has no `todo` step any more: it became obsolete, was
+    finished, or the user has no active goal. For the skill checks slice, inside its
+    transaction: the caller must already hold the user lock.
+    """
+    goal = await session.scalar(select(GoalRow).where(*goal_filter(user_id, "current")))
+    if goal is None:
+        return
+    increment = Increment(skill_id, level)
+    rows = [
+        row
+        for row in await _step_rows(session, goal.id)
+        if Increment(row.skill_id, row.level) == increment
+    ]
+    if not any(row.state == "todo" for row in rows):
+        return
+    after = []
+    for row in rows:
+        step = _step(row)
+        if step.state == "todo":
+            step = complete_by_check(step, now)
+            _save_step(row, step)
+        after.append(step)
+    await _raise_skill_entry(session, graph, goal, increment, after)
 
 
 async def recalculate_outdated_goals(

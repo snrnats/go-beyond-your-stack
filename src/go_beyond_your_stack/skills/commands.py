@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime
 
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
@@ -7,7 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from go_beyond_your_stack.goals.commands import recalculate_active_goal
 from go_beyond_your_stack.problems import validation_failed
 from go_beyond_your_stack.skill_graph.graph import SkillGraph
-from go_beyond_your_stack.skills.models import SkillEntryRow
+from go_beyond_your_stack.skills.models import SkillEntryRow, VerificationRow
+from go_beyond_your_stack.skills.queries import list_skill_entries
 from go_beyond_your_stack.skills.schemas import SkillEntryView
 from go_beyond_your_stack.skills.skill_entries import (
     SkillChange,
@@ -34,10 +36,22 @@ async def update_skills(
         updated = apply_changes(await _load_entries(session, user_id), changes)
         await _save_changes(session, user_id, changes, updated)
         await recalculate_active_goal(session, graph, user_id)
-        return [
-            SkillEntryView(skill=e.skill, level=e.level, years=e.years, source=e.source)
-            for e in sorted(updated.values(), key=lambda e: e.skill)
-        ]
+        return await list_skill_entries(session, user_id)
+
+
+async def record_verification(
+    session: AsyncSession, user_id: str, skill_id: int, level: int, now: datetime
+) -> None:
+    """V16: record the Verification of a passed Skill Check; a later pass for the same skill
+    and level keeps the first one.
+
+    For the skill checks slice, inside its transaction: the caller holds the user lock.
+    """
+    await session.execute(
+        insert(VerificationRow)
+        .values(user_id=user_id, skill_id=skill_id, level=level, verified_at=now)
+        .on_conflict_do_nothing()
+    )
 
 
 async def _load_entries(session: AsyncSession, user_id: str) -> dict[int, SkillEntry]:

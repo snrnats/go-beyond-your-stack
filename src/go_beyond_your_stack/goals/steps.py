@@ -99,6 +99,14 @@ def complete(step: Step, at: datetime, note: str | None = None) -> Step:
     )
 
 
+def complete_by_check(step: Step, at: datetime) -> Step:
+    """V16: `todo` → `done`, with a completion by a passed Skill Check, which has no note.
+
+    Not a user action, but the same transition as C1, with the same refusals.
+    """
+    return replace(step, state=next_state(step, "complete"), completion=Completion("check", at))
+
+
 def skip(step: Step, increment_steps: Iterable[Step]) -> Step:
     """C2: `todo` → `skipped`, while the increment's skips stay within `skip_limit`.
 

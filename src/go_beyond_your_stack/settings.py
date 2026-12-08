@@ -1,6 +1,8 @@
+from decimal import Decimal
 from pathlib import Path
+from typing import Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +18,39 @@ class Settings(BaseSettings):
     )
     # C9: recalculate active goals built from another graph version when the service starts.
     recalculate_outdated_goals_on_startup: bool = True
-    # Check length: how many MC and EB questions a skill check has (core-capabilities §6).
+
+    # Skill checks (core-capabilities §6, "Settings"); they apply to every user.
+    # Check length: how many MC and EB questions a skill check has.
     check_length_mc: int = Field(default=2, ge=0)
     check_length_eb: int = Field(default=3, ge=0)
+    # Kind weights: the weight of each kind of question in the score (V13).
+    kind_weight_mc: Decimal = Field(default=Decimal("1.0"), gt=0)
+    kind_weight_eb: Decimal = Field(default=Decimal("1.5"), gt=0)
+    # Pass mark: the score a skill check passes at, as a share of 1 (V14).
+    pass_mark: Decimal = Field(default=Decimal("0.7"), ge=0, le=1)
+    # V21: every LLM call fails at once, as if the provider were down.
+    simulate_llm_outage: bool = False
+
+    # Deployment of the LLM and the grading queue; not product behaviour.
+    # The pydantic-ai name of the model that grades explain-back answers.
+    llm_model: str = "anthropic:claude-opus-5-5"
+    # V18: seconds one LLM call may take; how often a call that gets no response is made in
+    # all; and the seconds before its first retry, doubled for each one after.
+    llm_timeout_seconds: float = Field(default=60, gt=0)
+    llm_attempts: int = Field(default=3, ge=1)
+    llm_retry_delay_seconds: float = Field(default=1, ge=0)
+    # V20: seconds before a pending skill check is graded again: the first wait, doubled after
+    # each failed run, and the longest one.
+    regrade_delay_seconds: float = Field(default=30, ge=0)
+    regrade_delay_cap_seconds: float = Field(default=3600, ge=0)
+    # Run the grading worker inside this process. Off, submits still queue their grading jobs,
+    # which then wait: for a replica that should only serve requests while another one grades,
+    # and for tests, which run the queued jobs by hand. Nothing else runs them.
+    run_worker: bool = True
+
+    @model_validator(mode="after")
+    def _a_skill_check_has_a_question(self) -> Self:
+        if self.check_length_mc + self.check_length_eb == 0:
+            msg = "The check length needs at least one question: check_length_mc + check_length_eb"
+            raise ValueError(msg)
+        return self

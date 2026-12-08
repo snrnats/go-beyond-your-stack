@@ -22,8 +22,20 @@ target_metadata = Base.metadata
 database_url = config.get_main_option("sqlalchemy.url") or Settings().database_url
 
 
+def include_name(name: str | None, type_: str, _parent_names: object) -> bool:
+    """Leave the tables of Procrastinate out of the comparison with the models: its own schema
+    defines them (revision 0004), and no model does.
+    """
+    return not (type_ == "table" and name is not None and name.startswith("procrastinate_"))
+
+
 def run_migrations_offline() -> None:
-    context.configure(url=database_url, target_metadata=target_metadata, literal_binds=True)
+    context.configure(
+        url=database_url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        include_name=include_name,
+    )
     with context.begin_transaction():
         context.run_migrations()
 
@@ -31,7 +43,9 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     engine = create_engine(database_url, poolclass=pool.NullPool)
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection, target_metadata=target_metadata, include_name=include_name
+        )
         with context.begin_transaction():
             context.run_migrations()
     engine.dispose()

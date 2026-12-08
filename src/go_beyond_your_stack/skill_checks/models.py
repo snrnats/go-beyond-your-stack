@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -18,6 +19,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from go_beyond_your_stack.db import Base
+from go_beyond_your_stack.skill_checks.grading import Verdict
 from go_beyond_your_stack.skill_checks.questions import QuestionKind
 from go_beyond_your_stack.skill_checks.skill_check import SkillCheckStatus
 
@@ -46,7 +48,13 @@ class QuestionRow(Base):
 
 
 class SkillCheckRow(Base):
-    """A user's Skill Check: one sitting for the increment `(skill_id, level)`."""
+    """A user's Skill Check: one sitting for the increment `(skill_id, level)`.
+
+    `score` and `verdict` are set when it is `graded`, and only then (V13, V14). The check log
+    also keeps, never shown to the user: `grading_review`, set when the code overrode the
+    grader on a question (V11), and `pending_fallback`, set when the check was ever `pending`
+    (V20).
+    """
 
     __tablename__ = "skill_checks"
     __table_args__ = (
@@ -54,6 +62,12 @@ class SkillCheckRow(Base):
         CheckConstraint(
             "status IN ('in_progress', 'grading', 'pending', 'graded', 'abandoned')",
             name="status",
+        ),
+        CheckConstraint("verdict IN ('pass', 'fail')", name="verdict"),
+        CheckConstraint("score BETWEEN 0 AND 1", name="score"),
+        CheckConstraint(
+            "(status = 'graded') = (score IS NOT NULL) AND (score IS NULL) = (verdict IS NULL)",
+            name="result",
         ),
         # V8: at most one unfinished skill check per user and increment.
         Index(
@@ -74,12 +88,24 @@ class SkillCheckRow(Base):
     level: Mapped[int] = mapped_column(Integer)
     status: Mapped[SkillCheckStatus] = mapped_column(Text)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    score: Mapped[float | None] = mapped_column(Float)
+    verdict: Mapped[Verdict | None] = mapped_column(Text)
+    grading_review: Mapped[bool] = mapped_column(Boolean, default=False)
+    pending_fallback: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class SkillCheckQuestionRow(Base):
     """The check log: one row per question a Skill Check served, in the order served.
 
-    `repeat` marks a question the user had already been served in an earlier check (V6).
+    `repeat` marks a question the user had already been served in an earlier check (V6). The
+    answer is `chosen_option` for an MC question and `answer_text` for an EB one; both stay
+    null for a question left unanswered. `score` is the question's score, from 0 to 1: null
+    until the question has its result, which for an MC one is at the submit (V9).
+
+    For an EB question the grading fills `criteria`, a list of `CriterionResult` after the
+    code's checks; `overridden_criteria`, the ids of the Criteria the code overrode (V11); and
+    `grader_retries`, how often the grader was asked again. An answer too short to grade has
+    no grader retries (V12).
     """
 
     __tablename__ = "skill_check_questions"
@@ -88,6 +114,9 @@ class SkillCheckQuestionRow(Base):
         UniqueConstraint(
             "check_id", "question_id", name="uq_skill_check_questions_check_id_question_id"
         ),
+        CheckConstraint("chosen_option BETWEEN 0 AND 3", name="chosen_option"),
+        CheckConstraint("chosen_option IS NULL OR answer_text IS NULL", name="answer"),
+        CheckConstraint("score BETWEEN 0 AND 1", name="score"),
     )
 
     check_id: Mapped[UUID] = mapped_column(
@@ -96,3 +125,9 @@ class SkillCheckQuestionRow(Base):
     position: Mapped[int] = mapped_column(Integer, primary_key=True)
     question_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("questions.id"))
     repeat: Mapped[bool] = mapped_column(Boolean)
+    chosen_option: Mapped[int | None] = mapped_column(Integer)
+    answer_text: Mapped[str | None] = mapped_column(Text)
+    score: Mapped[float | None] = mapped_column(Float)
+    criteria: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    overridden_criteria: Mapped[list[str] | None] = mapped_column(JSONB)
+    grader_retries: Mapped[int | None] = mapped_column(Integer)

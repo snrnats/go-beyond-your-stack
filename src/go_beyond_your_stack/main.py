@@ -2,6 +2,8 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from procrastinate.connector import BaseConnector
+from pydantic_ai.models import Model
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from go_beyond_your_stack.goals import router as goals_router
@@ -10,13 +12,22 @@ from go_beyond_your_stack.problems import add_problem_handlers
 from go_beyond_your_stack.settings import Settings
 from go_beyond_your_stack.skill_checks import router as skill_checks_router
 from go_beyond_your_stack.skill_checks.questions import CheckLength
+from go_beyond_your_stack.skill_checks.tasks import create_queue, running_queue
 from go_beyond_your_stack.skill_graph import router as skill_graph_router
 from go_beyond_your_stack.skill_graph.loader import load_skill_graph
 from go_beyond_your_stack.skills import router as skills_router
 from go_beyond_your_stack.users import router as users_router
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    grader_model: Model | None = None,
+    queue_connector: BaseConnector | None = None,
+) -> FastAPI:
+    """The service. `grader_model` and `queue_connector` are seams for tests: the LLM that
+    grades, and where the grading queue keeps its jobs (see `create_queue`).
+    """
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -29,7 +40,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if settings.recalculate_outdated_goals_on_startup:
                 # C9: paths built from another graph version follow the one just loaded.
                 await recalculate_outdated_goals(app.state.sessionmaker, app.state.skill_graph)
-            yield
+            app.state.queue = create_queue(
+                settings,
+                app.state.sessionmaker,
+                app.state.skill_graph,
+                model=grader_model,
+                connector=queue_connector,
+            )
+            async with running_queue(app.state.queue, worker=settings.run_worker):
+                yield
         finally:
             await engine.dispose()
 

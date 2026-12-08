@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
+import pydantic_ai.models
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -15,6 +16,9 @@ from go_beyond_your_stack.skill_graph.graph import SkillGraph
 from go_beyond_your_stack.skill_graph.loader import parse_skill_graph
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+# No test reaches a real LLM: the grader runs on the scripted models of `tests/grader_models.py`.
+pydantic_ai.models.ALLOW_MODEL_REQUESTS = False
 
 
 @contextmanager
