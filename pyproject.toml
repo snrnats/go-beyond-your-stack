@@ -67,6 +67,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"migrations/**/*.py" = [
+    "INP001",  # Alembic loads these by path, not as a package
+]
 "tests/**/*.py" = [
     "S101",    # assert is fine in tests
     "PLR2004", # magic values are fine in tests

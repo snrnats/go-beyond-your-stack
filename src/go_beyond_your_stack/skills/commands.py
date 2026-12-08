@@ -1,0 +1,82 @@
+from collections.abc import Sequence
+
+from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from go_beyond_your_stack.problems import validation_failed
+from go_beyond_your_stack.skill_graph.graph import SkillGraph
+from go_beyond_your_stack.skills.models import SkillEntryRow
+from go_beyond_your_stack.skills.schemas import SkillEntryView
+from go_beyond_your_stack.skills.skill_entries import (
+    SkillChange,
+    SkillEntry,
+    apply_changes,
+    change_problems,
+)
+from go_beyond_your_stack.users.commands import lock_user
+
+
+async def update_skills(
+    session: AsyncSession, graph: SkillGraph, user_id: str, changes: Sequence[SkillChange]
+) -> list[SkillEntryView]:
+    """Set the listed skills in one all-or-nothing transaction (P2, P3, P5).
+
+    An invalid change raises `422 validation-failed` and saves nothing. Returns all of the
+    user's entries after the change, by skill id.
+    """
+    if problems := change_problems(changes, graph):
+        raise validation_failed(problems)
+    async with session.begin():
+        await lock_user(session, user_id)
+        updated = apply_changes(await _load_entries(session, user_id), changes)
+        await _save_changes(session, user_id, changes, updated)
+        return [
+            SkillEntryView(skill=e.skill, level=e.level, years=e.years, source=e.source)
+            for e in sorted(updated.values(), key=lambda e: e.skill)
+        ]
+
+
+async def _load_entries(session: AsyncSession, user_id: str) -> dict[int, SkillEntry]:
+    rows = await session.scalars(select(SkillEntryRow).where(SkillEntryRow.user_id == user_id))
+    return {
+        row.skill_id: SkillEntry(row.skill_id, row.level, row.years, row.source) for row in rows
+    }
+
+
+async def _save_changes(
+    session: AsyncSession,
+    user_id: str,
+    changes: Sequence[SkillChange],
+    updated: dict[int, SkillEntry],
+) -> None:
+    """Delete the skills listed at level 0, and upsert the other listed ones."""
+    if removed := [change.skill for change in changes if change.level == 0]:
+        await session.execute(
+            delete(SkillEntryRow).where(
+                SkillEntryRow.user_id == user_id, SkillEntryRow.skill_id.in_(removed)
+            )
+        )
+    if saved := [updated[change.skill] for change in changes if change.level != 0]:
+        upsert = insert(SkillEntryRow).values(
+            [
+                {
+                    "user_id": user_id,
+                    "skill_id": entry.skill,
+                    "level": entry.level,
+                    "years": entry.years,
+                    "source": entry.source,
+                }
+                for entry in saved
+            ]
+        )
+        await session.execute(
+            upsert.on_conflict_do_update(
+                index_elements=[SkillEntryRow.user_id, SkillEntryRow.skill_id],
+                set_={
+                    "level": upsert.excluded.level,
+                    "years": upsert.excluded.years,
+                    "source": upsert.excluded.source,
+                },
+            )
+        )

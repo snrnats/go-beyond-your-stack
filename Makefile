@@ -1,8 +1,14 @@
-.PHONY: dev lint format test audit hooks hooks-install
+.PHONY: dev db migrate lint format test audit hooks hooks-install
 
 dev:
 	uv sync --all-groups
 	uv run prek install
+
+db:
+	docker compose up -d --wait
+
+migrate:
+	uv run alembic upgrade head
 
 lint:
 	uv run ruff format --check

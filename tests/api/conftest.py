@@ -8,11 +8,11 @@ from go_beyond_your_stack.settings import Settings
 
 
 @pytest.fixture
-def settings(tmp_path, graph_data) -> Settings:
-    """Settings that point at `graph_data` written to a temporary file."""
+def settings(tmp_path, graph_data, database_url) -> Settings:
+    """Settings that point at `graph_data` written to a temporary file and the test database."""
     path = tmp_path / "skill-graph.json"
     path.write_text(json.dumps(graph_data), encoding="utf-8")
-    return Settings(skill_graph_path=path)
+    return Settings(skill_graph_path=path, database_url=database_url)
 
 
 @pytest.fixture

@@ -21,10 +21,11 @@ This is an **internal** API for skills, goals and AI-graded skill checks. It run
 - **Slices.** The API has four feature slices: the skill graph, user skills, user goals and user skill checks. The skill graph slice holds only shared, read-only data (`/skill-graph`), and the other slices read the graph from it. Each user slice owns one root per user (`/users/{userId}/skills`, `…/goals`, `…/skill-checks`) and may own one root without a user id, for data shared by every user (`/goal-templates`, `/question-bank/…`). Endpoints are granular, so a caller fetches only what it shows.
 - **Resources and operations.** Resources are nouns. Anything the user *does* to a step or a check is a named domain operation (`POST …/complete`), so each call reads as the action.
 - **Async.** Only question generation and **Skill Check** grading call the LLM. They return `202 Accepted`, and the client follows the resource they name. Every other call is synchronous.
-- **Updated path.** Every write that triggers a recalculation (C5, C9) returns the updated goal, with its gap and path (C11).
+- **Updated path.** Every goal write that triggers a recalculation (C5, C9) returns the updated goal, with its gap and path (C11). The exception is `PATCH /users/{userId}/skills`: it still recalculates the active goal, but returns only the user's skill entries. A caller that shows the goal reads it from `GET /users/{userId}/goals/current`.
 - **Archived goals** are read-only. Writes to them are rejected.
 - **No idempotency keys.** Creating calls aren't protected against blind retries. A caller that retries after a lost response may repeat the operation, e.g. archive the goal the first call just created (P4) or abandon the skill check it opened (V8). A caller that isn't sure whether a call went through reads the state first.
-- **Still open** before anyone builds it: versioning, the `userId` format.
+- **`userId` format.** 1 to 64 characters, each one of `A–Z a–z 0–9 . _ ~ -` (URL-safe without escaping). Any other `userId` gets `422 validation-failed` with `errors: [{detail, parameter: "userId"}]`.
+- **Still open** before anyone builds it: versioning.
 
 ### 2.1 Pagination
 
@@ -49,7 +50,7 @@ Every error response is a Problem Details object as defined in [RFC 9457](https:
 
 Statuses and problem codes:
 
-- `400` for a request that can't be read: malformed JSON, an invalid query parameter or cursor.
+- `400` for a request that can't be read: malformed JSON, or an invalid cursor (`invalid-cursor`). An invalid query or path parameter is `422 validation-failed`.
 - `404 not-found` for an unknown id inside a user's data (goal, step, skill check) or in the Skill Graph, and `404 no-active-goal` when `current` is used and the user has none.
 - `422 validation-failed` for a readable request with invalid content: unknown skill or template id, level out of range, the same skill twice in one bulk update, malformed `userId`. It carries an `errors` extension listing every problem found, not only the first: `[{detail, pointer}]` for the body, where `pointer` is a JSON Pointer such as `/2/level`, or `[{detail, parameter}]` for a path or query parameter.
 - `409` for a domain rule that refuses the change: `skip-limit` (C2), `step-obsolete` (C6), `goal-archived`, `not-in-path` (V5), `no-questions` (V6), `skill-check-closed` (answers already submitted, or the check was abandoned).
@@ -87,10 +88,10 @@ GET    /skill-graph                                 skills with prerequisites an
 
 ```
 GET    /users/{userId}/skills                       the user's skill entries with source and current Verification; empty for a new userId   P1, P2
-PATCH  /users/{userId}/skills                       [{skill, level, years}] → updated entries and the updated goal   P2, P3, P5
+PATCH  /users/{userId}/skills                       [{skill, level, years?}] → the user's updated skill entries   P2, P3, P5
 ```
 
-The bulk update sets each listed skill and leaves unlisted skills as they are. Level 0 removes an entry. It's all or nothing: one invalid item rejects the whole request, and nothing is saved. A valid request recalculates the gap and the path once and returns the updated entries with the active goal's updated gap and path. It is a `PATCH` because a `PUT` on the collection would mean replacing it, deleting every skill not in the request.
+The bulk update sets each listed skill and leaves unlisted skills as they are. Level 0 removes an entry. `years` (0–80) is optional: left out, an existing entry keeps its years and a new one starts at 0. It's all or nothing: one invalid item rejects the whole request, and nothing is saved. A valid request recalculates the gap and the path once and returns the user's updated skill entries, the same shape as the `GET`. It doesn't return the goal: read it from `GET /users/{userId}/goals/current`. It is a `PATCH` because a `PUT` on the collection would mean replacing it, deleting every skill not in the request.
 
 "I already know it" (G3) is this `PATCH` with one item: the gap item's `requiredLevel`, or a level the user picks.
 

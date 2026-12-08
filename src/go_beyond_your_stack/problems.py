@@ -50,6 +50,13 @@ class ProblemError(Exception):
         super().__init__(detail)
 
 
+def validation_failed(errors: Sequence[Mapping[str, str]]) -> ProblemError:
+    """`422 validation-failed` listing every problem found (`[{detail, pointer | parameter}]`)."""
+    count = len(errors)
+    detail = f"{count} problem{'s' if count != 1 else ''} found in the request"
+    return ProblemError(code="validation-failed", detail=detail, extensions={"errors": errors})
+
+
 def validation_errors(errors: Sequence[Mapping[str, Any]]) -> list[dict[str, str]]:
     """Map FastAPI request validation errors to the `errors` extension of `validation-failed`.
 
@@ -109,11 +116,7 @@ async def _handle_request_validation(request: Request, exc: RequestValidationErr
     errors = exc.errors()
     if any(error["type"] == "json_invalid" for error in errors):
         return _problem_response(request, "malformed-request", "The body is not JSON")
-    count = len(errors)
-    detail = f"{count} problem{'s' if count != 1 else ''} found in the request"
-    return _problem_response(
-        request, "validation-failed", detail, {"errors": validation_errors(errors)}
-    )
+    return await _handle_problem(request, validation_failed(validation_errors(errors)))
 
 
 async def _handle_http_exception(request: Request, exc: HTTPException) -> JSONResponse:
