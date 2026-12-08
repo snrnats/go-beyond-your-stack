@@ -8,6 +8,8 @@ from go_beyond_your_stack.goals import router as goals_router
 from go_beyond_your_stack.goals.commands import recalculate_outdated_goals
 from go_beyond_your_stack.problems import add_problem_handlers
 from go_beyond_your_stack.settings import Settings
+from go_beyond_your_stack.skill_checks import router as skill_checks_router
+from go_beyond_your_stack.skill_checks.questions import CheckLength
 from go_beyond_your_stack.skill_graph import router as skill_graph_router
 from go_beyond_your_stack.skill_graph.loader import load_skill_graph
 from go_beyond_your_stack.skills import router as skills_router
@@ -20,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         app.state.skill_graph = load_skill_graph(settings.skill_graph_path)
+        app.state.check_length = CheckLength(settings.check_length_mc, settings.check_length_eb)
         engine = create_async_engine(settings.database_url)
         try:
             app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
@@ -36,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(skills_router.router)
     app.include_router(goals_router.goal_templates_router)
     app.include_router(goals_router.router)
+    app.include_router(skill_checks_router.router)
     app.include_router(users_router.router)
 
     @app.get("/health")

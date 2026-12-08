@@ -171,8 +171,8 @@ A **Skill Check** is an optional, AI-graded self-evaluation, a proof of skill, f
 
 ### Starting a skill check
 
-- **V5. When.** A skill check can start for any increment in the **User**'s current path that isn't `obsolete`, whatever state its steps are in: before any step, partway through, or after all of them. The number of skill checks is unlimited.
-- **V6. Which questions.** The service-wide check length (see Settings) sets how many MC and EB questions a skill check has. Questions are picked in this order: bank questions the **User** hasn't seen → the least recently seen questions, flagged `repeat`. A question never appears twice in one skill check. If the bank holds fewer questions of a kind than the check length needs, the start is rejected as "no questions available for this increment". Starting a skill check never calls the LLM. When *reproducible checks* is on, the selection is deterministic.
+- **V5. When.** A skill check can start for any increment in the **User**'s current path that isn't `obsolete`, whatever state its steps are in: before any step, partway through, or after all of them. An increment is in the path while it has at least one step that isn't `obsolete`, so one with finished steps stays checkable even after its remaining steps became obsolete. The number of skill checks is unlimited.
+- **V6. Which questions.** The service-wide check length (see Settings) sets how many MC and EB questions a skill check has. Questions are picked in this order: bank questions the **User** hasn't seen, by question id → the least recently seen questions, each recorded as a repeat in the check log. A question counts as seen once it was served in any of the **User**'s skill checks, whatever became of that check. A question never appears twice in one skill check. If the bank holds fewer questions of a kind than the check length needs, the start is rejected as "no questions available for this increment". Starting a skill check never calls the LLM. The selection is deterministic: the same bank and the same history always give the same questions.
 - **V7. What's returned.** The questions, without answer keys, Rubrics or misconceptions.
 - **V8. One open skill check.** A **User** has at most one unfinished skill check per increment. Starting a new one marks the open one `abandoned`. A skill check whose answers were submitted (`grading` or `pending`) is never abandoned.
 
@@ -220,7 +220,6 @@ All settings are service-wide and apply to every **User**.
 | Check length | 2 MC + 3 EB | Questions per skill check. |
 | Kind weights | MC 1.0 · EB 1.5 | Weight of each kind in the score (V13). |
 | Pass mark | 70% | Score needed to pass (V14). |
-| Reproducible checks | off | Makes question selection deterministic, for recording the demo. |
 | Simulated LLM outage | off | Set at startup (V21). |
 
 The model choice, timeouts and retry limits are deployment settings, not product behaviour.

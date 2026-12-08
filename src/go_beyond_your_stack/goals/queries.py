@@ -99,6 +99,28 @@ async def read_next(
     )
 
 
+async def increment_in_path(session: AsyncSession, user_id: str, skill_id: int, level: int) -> bool:
+    """Whether the user's current path has the increment `(skill_id, level)`: at least one step
+    of it that isn't obsolete, whatever the states of its steps (V5).
+
+    That is the path as `recalculate_path` keeps it: an increment with a `done` or `skipped`
+    step keeps its place even when its remaining `todo` steps went obsolete. False for a user
+    with no active goal.
+    """
+    step_id = await session.scalar(
+        select(StepRow.id)
+        .join(GoalRow, StepRow.goal_id == GoalRow.id)
+        .where(
+            *goal_filter(user_id, "current"),
+            StepRow.skill_id == skill_id,
+            StepRow.level == level,
+            StepRow.state != "obsolete",
+        )
+        .limit(1)
+    )
+    return step_id is not None
+
+
 def goal_filter(user_id: str, goal_ref: GoalRef) -> list[ColumnElement[bool]]:
     """Where-clauses that select the user's goal `goal_ref`."""
     if goal_ref == "current":

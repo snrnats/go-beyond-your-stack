@@ -34,7 +34,7 @@ Lists that grow without bound are paginated with an opaque cursor: `GET /users/{
 - **Request.** `limit` (default 20, at most 100) and `cursor`. Leave `cursor` out for the first page.
 - **Response.** `{items, nextCursor}`. `nextCursor` is `null` on the last page. Pass it unchanged as `cursor` to get the next page.
 - **Order.** Stable and keyset-based, so items written between page requests don't shift or repeat pages. Skill-check history is newest first (start time, then id). Questions are by id.
-- **Filters** (`skill`, `level`, `kind`) are part of the cursor. Sending a cursor with different filters, or a cursor that is malformed or expired, gives `400 invalid-cursor`.
+- **Filters** (`skill`, `level`, `kind`) are part of the cursor. Sending a cursor with different filters, or a malformed cursor, gives `400 invalid-cursor`. Cursors don't expire. A filter value that matches nothing, such as a skill that isn't in the Skill Graph, gives an empty page, so skill checks for a skill that later left the graph stay listable.
 - **Totals** that don't depend on the page, such as the question counts per skill, level and kind, are returned with every page and cover the whole filtered set.
 
 ### 2.2 Errors
@@ -129,7 +129,7 @@ A goal holds its gap and its path together:
 Each resource here is one **Skill Check**: one sitting for one increment. The **Question Bank** endpoints are for operators only.
 
 ```
-POST   /users/{userId}/skill-checks                 {skill, level} → skill check + questions, no keys or rubrics   V5–V8
+POST   /users/{userId}/skill-checks                 {skill, level} → 201; skill check + questions, no keys or rubrics   V5–V8
 POST   /users/{userId}/skill-checks/{checkId}/submit   {answers} → 202; status "grading"          V9–V12, V20
 GET    /users/{userId}/skill-checks/{checkId}       status, MC results, then criteria, score and verdict   V15–V17
 GET    /users/{userId}/skill-checks?skill=&level=&limit=&cursor=   history: date, score, verdict, status   paginated · History
