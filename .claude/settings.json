@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "modern-python@trailofbits": true
+  },
+  "extraKnownMarketplaces": {
+    "trailofbits": {
+      "source": {
+        "source": "github",
+        "repo": "trailofbits/skills"
+      }
+    }
+  }
+}
