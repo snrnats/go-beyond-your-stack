@@ -93,7 +93,7 @@ _Avoid_: Task, lesson, item
 ## Progress
 
 **Completion**:
-A **Step** marked done. Its source is `user` when the **User** reports it, which needs no evidence, or `check` when a passed **Skill Check** marked the increment's remaining **Steps** done. When every **Step** of a **Skill Increment** is done or skipped, the **Skill Entry** rises to the increment's target **Level**.
+A **Step** marked done. Its source is `user` when the **User** reports it, which needs no evidence, or `check` when a passed **Skill Check** marked the increment's remaining **Steps** done. When every **Step** of a **Skill Increment** is done or skipped, the **Skill Entry** rises to the increment's target **Level**; undoing a **Completion** never lowers it.
 _Avoid_: Verification, pass, check-off, test-out
 
 **Skip**:

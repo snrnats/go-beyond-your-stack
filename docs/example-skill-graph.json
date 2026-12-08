@@ -1,5 +1,5 @@
 {
-  "version": "example-1",
+  "version": "example-2",
   "levels": {
     "0": "None",
     "1": "Aware",
@@ -1044,6 +1044,671 @@
       "strength": "partial",
       "reason": "Utility classes overlap",
       "_": "Tailwind -> Bootstrap"
+    }
+  ],
+  "goalTemplates": [
+    {
+      "id": "backend-nodejs-engineer",
+      "kind": "role",
+      "name": "Backend Node.js engineer",
+      "target": [
+        {
+          "skill": 33,
+          "level": 3
+        },
+        {
+          "skill": 26,
+          "level": 3
+        },
+        {
+          "skill": 49,
+          "level": 3
+        },
+        {
+          "skill": 163,
+          "level": 2
+        },
+        {
+          "skill": 377,
+          "level": 2
+        },
+        {
+          "skill": 14,
+          "level": 2
+        },
+        {
+          "skill": 13,
+          "level": 2
+        },
+        {
+          "skill": 452,
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "go-backend-developer",
+      "kind": "stack",
+      "name": "Go backend developer",
+      "target": [
+        {
+          "skill": 52,
+          "level": 3
+        },
+        {
+          "skill": 14,
+          "level": 2
+        },
+        {
+          "skill": 13,
+          "level": 2
+        },
+        {
+          "skill": 71,
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "rag-assistant-api",
+      "kind": "project",
+      "name": "Build a RAG assistant API",
+      "target": [
+        {
+          "skill": 558,
+          "level": 2
+        },
+        {
+          "skill": 559,
+          "level": 2
+        },
+        {
+          "skill": 1319,
+          "level": 2
+        },
+        {
+          "skill": 612,
+          "level": 2
+        },
+        {
+          "skill": 430,
+          "level": 2
+        },
+        {
+          "skill": 14,
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "frontend-react-engineer",
+      "kind": "role",
+      "name": "Frontend React engineer",
+      "target": [
+        {
+          "skill": 9,
+          "level": 3
+        },
+        {
+          "skill": 26,
+          "level": 3
+        },
+        {
+          "skill": 113,
+          "level": 2
+        },
+        {
+          "skill": 129,
+          "level": 2
+        },
+        {
+          "skill": 452,
+          "level": 2
+        },
+        {
+          "skill": 521,
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "forward-deployed-engineer",
+      "kind": "role",
+      "name": "Forward Deployed Engineer (FDE)",
+      "target": [
+        {
+          "skill": 75,
+          "level": 3
+        },
+        {
+          "skill": 26,
+          "level": 2
+        },
+        {
+          "skill": 92,
+          "level": 2
+        },
+        {
+          "skill": 377,
+          "level": 3
+        },
+        {
+          "skill": 13,
+          "level": 2
+        },
+        {
+          "skill": 17,
+          "level": 2
+        },
+        {
+          "skill": 558,
+          "level": 2
+        },
+        {
+          "skill": 233,
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "applied-ai-engineer",
+      "kind": "role",
+      "name": "Applied AI Engineer",
+      "target": [
+        {
+          "skill": 75,
+          "level": 3
+        },
+        {
+          "skill": 558,
+          "level": 3
+        },
+        {
+          "skill": 559,
+          "level": 3
+        },
+        {
+          "skill": 1319,
+          "level": 3
+        },
+        {
+          "skill": 612,
+          "level": 2
+        },
+        {
+          "skill": 1574,
+          "level": 3
+        },
+        {
+          "skill": 430,
+          "level": 2
+        },
+        {
+          "skill": 13,
+          "level": 2
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "typescript-3-generics",
+      "skill": 26,
+      "level": 3,
+      "order": 1,
+      "title": "Generics and constraints",
+      "minutes": 20,
+      "summary": "Write reusable typed functions and types with extends constraints."
+    },
+    {
+      "id": "typescript-3-narrowing",
+      "skill": 26,
+      "level": 3,
+      "order": 2,
+      "title": "Narrowing and discriminated unions",
+      "minutes": 20,
+      "summary": "Use type guards and tagged unions to model states safely."
+    },
+    {
+      "id": "typescript-3-utility-mapped-types",
+      "skill": 26,
+      "level": 3,
+      "order": 3,
+      "title": "Utility and mapped types",
+      "minutes": 25,
+      "summary": "Derive types with Partial, Pick, Record, mapped and conditional types."
+    },
+    {
+      "id": "typescript-3-strict-config",
+      "skill": 26,
+      "level": 3,
+      "order": 4,
+      "title": "Strict compiler settings for Node projects",
+      "minutes": 15,
+      "summary": "Strict mode and the key tsconfig options for a backend codebase."
+    },
+    {
+      "id": "nestjs-2-modules-controllers-providers",
+      "skill": 163,
+      "level": 2,
+      "order": 1,
+      "title": "Modules, controllers and providers",
+      "minutes": 20,
+      "summary": "How a Nest app is put together, compared with an Express app."
+    },
+    {
+      "id": "nestjs-2-dependency-injection",
+      "skill": 163,
+      "level": 2,
+      "order": 2,
+      "title": "Dependency injection and provider scopes",
+      "minutes": 20,
+      "summary": "Constructor injection, custom providers and scopes."
+    },
+    {
+      "id": "nestjs-2-dtos-validation-pipes",
+      "skill": 163,
+      "level": 2,
+      "order": 3,
+      "title": "DTOs and validation pipes",
+      "minutes": 20,
+      "summary": "Validate and transform request bodies with DTO classes and pipes."
+    },
+    {
+      "id": "nestjs-2-guards-interceptors",
+      "skill": 163,
+      "level": 2,
+      "order": 4,
+      "title": "Guards, interceptors and exception filters",
+      "minutes": 25,
+      "summary": "Handle cross-cutting concerns at the right layer."
+    },
+    {
+      "id": "nestjs-2-config-database",
+      "skill": 163,
+      "level": 2,
+      "order": 5,
+      "title": "Configuration and a database module",
+      "minutes": 20,
+      "summary": "Load configuration and wire a database connection as a module."
+    },
+    {
+      "id": "nestjs-2-testing",
+      "skill": 163,
+      "level": 2,
+      "order": 6,
+      "title": "Unit and end-to-end tests with the testing module",
+      "minutes": 20,
+      "summary": "Override providers and test endpoints over HTTP."
+    },
+    {
+      "id": "nodejs-1-runtime-overview",
+      "skill": 33,
+      "level": 1,
+      "order": 1,
+      "title": "What Node.js is",
+      "minutes": 15,
+      "summary": "V8, libuv and the event loop at a glance, and how Node differs from the browser."
+    },
+    {
+      "id": "nodejs-1-modules-npm",
+      "skill": 33,
+      "level": 1,
+      "order": 2,
+      "title": "Modules and npm packages",
+      "minutes": 20,
+      "summary": "ESM vs CommonJS, package.json and installing dependencies."
+    },
+    {
+      "id": "nodejs-1-first-http-server",
+      "skill": 33,
+      "level": 1,
+      "order": 3,
+      "title": "Scripts and a minimal HTTP server",
+      "minutes": 15,
+      "summary": "Run a script and serve a response with the built-in http module."
+    },
+    {
+      "id": "nodejs-2-async-patterns",
+      "skill": 33,
+      "level": 2,
+      "order": 1,
+      "title": "Async patterns in Node APIs",
+      "minutes": 20,
+      "summary": "Callbacks, promises and async/await, and how to convert between them."
+    },
+    {
+      "id": "nodejs-2-fs-path",
+      "skill": 33,
+      "level": 2,
+      "order": 2,
+      "title": "Files and paths",
+      "minutes": 15,
+      "summary": "Read and write files with fs/promises and build paths safely."
+    },
+    {
+      "id": "nodejs-2-env-config",
+      "skill": 33,
+      "level": 2,
+      "order": 3,
+      "title": "Environment variables and configuration",
+      "minutes": 15,
+      "summary": "Read configuration from the environment and validate it at startup."
+    },
+    {
+      "id": "nodejs-2-errors-process",
+      "skill": 33,
+      "level": 2,
+      "order": 4,
+      "title": "Errors, exit codes and signals",
+      "minutes": 20,
+      "summary": "Handle rejected promises and uncaught errors, and exit cleanly."
+    },
+    {
+      "id": "nodejs-3-event-loop-phases",
+      "skill": 33,
+      "level": 3,
+      "order": 1,
+      "title": "Event loop phases and blocking",
+      "minutes": 25,
+      "summary": "Timers vs I/O vs microtasks, and how to find and avoid blocking work."
+    },
+    {
+      "id": "nodejs-3-streams",
+      "skill": 33,
+      "level": 3,
+      "order": 2,
+      "title": "Streams and backpressure",
+      "minutes": 25,
+      "summary": "Pipe large data through readable, writable and transform streams."
+    },
+    {
+      "id": "nodejs-3-worker-threads-cluster",
+      "skill": 33,
+      "level": 3,
+      "order": 3,
+      "title": "Worker threads and clustering",
+      "minutes": 20,
+      "summary": "Move CPU-heavy work off the main thread and use all cores."
+    },
+    {
+      "id": "nodejs-3-graceful-shutdown",
+      "skill": 33,
+      "level": 3,
+      "order": 4,
+      "title": "Graceful shutdown and health checks",
+      "minutes": 20,
+      "summary": "Drain connections on SIGTERM and expose health checks."
+    },
+    {
+      "id": "expressjs-3-middleware-architecture",
+      "skill": 49,
+      "level": 3,
+      "order": 1,
+      "title": "Middleware order and composable routers",
+      "minutes": 20,
+      "summary": "Structure a larger app with routers and middleware in the right order."
+    },
+    {
+      "id": "expressjs-3-error-handling",
+      "skill": 49,
+      "level": 3,
+      "order": 2,
+      "title": "Central async error handling",
+      "minutes": 20,
+      "summary": "One error middleware for sync and async errors, with consistent error bodies."
+    },
+    {
+      "id": "expressjs-3-validation-security",
+      "skill": 49,
+      "level": 3,
+      "order": 3,
+      "title": "Request validation and security basics",
+      "minutes": 20,
+      "summary": "Validate input at the edge, set security headers and limit request sizes."
+    },
+    {
+      "id": "expressjs-3-http-testing",
+      "skill": 49,
+      "level": 3,
+      "order": 4,
+      "title": "Testing routes over HTTP",
+      "minutes": 20,
+      "summary": "Test the app in-process without starting a real server."
+    },
+    {
+      "id": "rest-api-2-resource-design",
+      "skill": 377,
+      "level": 2,
+      "order": 1,
+      "title": "Resource and URL design",
+      "minutes": 20,
+      "summary": "Nouns, nesting, HTTP methods and idempotency."
+    },
+    {
+      "id": "rest-api-2-status-codes-errors",
+      "skill": 377,
+      "level": 2,
+      "order": 2,
+      "title": "Status codes and error bodies",
+      "minutes": 20,
+      "summary": "Choose the right status code and return Problem Details errors."
+    },
+    {
+      "id": "rest-api-2-pagination-filtering",
+      "skill": 377,
+      "level": 2,
+      "order": 3,
+      "title": "Pagination, filtering and sorting",
+      "minutes": 20,
+      "summary": "Cursor vs offset pagination and query-parameter conventions."
+    },
+    {
+      "id": "postgresql-2-schema-constraints",
+      "skill": 14,
+      "level": 2,
+      "order": 1,
+      "title": "Tables, types and constraints",
+      "minutes": 20,
+      "summary": "Model data with the right column types, keys and constraints."
+    },
+    {
+      "id": "postgresql-2-indexes-explain",
+      "skill": 14,
+      "level": 2,
+      "order": 2,
+      "title": "Indexes and EXPLAIN",
+      "minutes": 25,
+      "summary": "Add a B-tree index and read a query plan."
+    },
+    {
+      "id": "postgresql-2-transactions",
+      "skill": 14,
+      "level": 2,
+      "order": 3,
+      "title": "Transactions and isolation basics",
+      "minutes": 20,
+      "summary": "BEGIN/COMMIT, isolation levels and row locks."
+    },
+    {
+      "id": "docker-1-images-containers",
+      "skill": 13,
+      "level": 1,
+      "order": 1,
+      "title": "Images vs containers",
+      "minutes": 15,
+      "summary": "What an image is, what a container is, and how they relate."
+    },
+    {
+      "id": "docker-1-run-ports-volumes",
+      "skill": 13,
+      "level": 1,
+      "order": 2,
+      "title": "Run a container with ports and volumes",
+      "minutes": 20,
+      "summary": "Publish ports, mount volumes and read logs."
+    },
+    {
+      "id": "docker-1-registries",
+      "skill": 13,
+      "level": 1,
+      "order": 3,
+      "title": "Pull and tag images",
+      "minutes": 15,
+      "summary": "Pull from a registry, tag images and pin versions."
+    },
+    {
+      "id": "docker-2-dockerfile",
+      "skill": 13,
+      "level": 2,
+      "order": 1,
+      "title": "Write a Dockerfile for your service",
+      "minutes": 20,
+      "summary": "Base image, working directory, dependency install and start command."
+    },
+    {
+      "id": "docker-2-layers-caching",
+      "skill": 13,
+      "level": 2,
+      "order": 2,
+      "title": "Layer caching and multi-stage builds",
+      "minutes": 25,
+      "summary": "Faster builds and smaller images."
+    },
+    {
+      "id": "docker-2-compose",
+      "skill": 13,
+      "level": 2,
+      "order": 3,
+      "title": "Local stacks with Docker Compose",
+      "minutes": 20,
+      "summary": "Run an app with its database and network as one stack."
+    },
+    {
+      "id": "docker-2-env-secrets",
+      "skill": 13,
+      "level": 2,
+      "order": 4,
+      "title": "Configuration and secrets in containers",
+      "minutes": 15,
+      "summary": "Environment variables and env files, and keeping secrets out of images."
+    },
+    {
+      "id": "golang-2-types-structs",
+      "skill": 52,
+      "level": 2,
+      "order": 1,
+      "title": "Types, structs and methods",
+      "minutes": 20,
+      "summary": "Static types and methods on structs, compared with Python classes."
+    },
+    {
+      "id": "golang-2-interfaces",
+      "skill": 52,
+      "level": 2,
+      "order": 2,
+      "title": "Interfaces and implicit satisfaction",
+      "minutes": 20,
+      "summary": "Small interfaces, satisfied without declaring them."
+    },
+    {
+      "id": "golang-2-errors",
+      "skill": 52,
+      "level": 2,
+      "order": 3,
+      "title": "Errors as values",
+      "minutes": 20,
+      "summary": "Return and wrap errors; use errors.Is and errors.As instead of exceptions."
+    },
+    {
+      "id": "golang-2-slices-maps",
+      "skill": 52,
+      "level": 2,
+      "order": 4,
+      "title": "Slices, maps and pointers",
+      "minutes": 20,
+      "summary": "Slice semantics, maps, and when to pass a pointer."
+    },
+    {
+      "id": "golang-2-modules-tooling",
+      "skill": 52,
+      "level": 2,
+      "order": 5,
+      "title": "Modules and the go tool",
+      "minutes": 15,
+      "summary": "go mod, go test, go vet and gofmt."
+    },
+    {
+      "id": "golang-2-goroutines-channels",
+      "skill": 52,
+      "level": 2,
+      "order": 6,
+      "title": "Goroutines and channels basics",
+      "minutes": 25,
+      "summary": "Start goroutines and pass data over channels."
+    },
+    {
+      "id": "golang-3-context-cancellation",
+      "skill": 52,
+      "level": 3,
+      "order": 1,
+      "title": "Context for cancellation and deadlines",
+      "minutes": 20,
+      "summary": "Pass a context through calls and respect cancellation."
+    },
+    {
+      "id": "golang-3-concurrency-patterns",
+      "skill": 52,
+      "level": 3,
+      "order": 2,
+      "title": "Concurrency patterns",
+      "minutes": 25,
+      "summary": "Worker pools, select, WaitGroup and Mutex."
+    },
+    {
+      "id": "golang-3-net-http-service",
+      "skill": 52,
+      "level": 3,
+      "order": 3,
+      "title": "An HTTP service with net/http",
+      "minutes": 25,
+      "summary": "Routing, handlers, middleware and JSON with the standard library."
+    },
+    {
+      "id": "golang-3-table-tests-benchmarks",
+      "skill": 52,
+      "level": 3,
+      "order": 4,
+      "title": "Table-driven tests and benchmarks",
+      "minutes": 20,
+      "summary": "Idiomatic tests, subtests and benchmarks."
+    },
+    {
+      "id": "microservices-1-why-and-when",
+      "skill": 71,
+      "level": 1,
+      "order": 1,
+      "title": "Monolith vs microservices",
+      "minutes": 15,
+      "summary": "The trade-offs, and when splitting a system pays off."
+    },
+    {
+      "id": "microservices-1-service-boundaries",
+      "skill": 71,
+      "level": 1,
+      "order": 2,
+      "title": "Service boundaries and data ownership",
+      "minutes": 20,
+      "summary": "Split by business capability, with one database per service."
+    },
+    {
+      "id": "microservices-1-communication",
+      "skill": 71,
+      "level": 1,
+      "order": 3,
+      "title": "Sync vs async communication",
+      "minutes": 20,
+      "summary": "HTTP calls vs messaging, and what happens when a call fails."
     }
   ]
 }

@@ -41,8 +41,10 @@ lint = [
 ]
 test = [
     "httpx>=0.29.0",
+    "hypothesis>=6.170.33",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
 ]
 
 [tool.uv]
@@ -65,6 +67,17 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"migrations/**/*.py" = [
+    "INP001",  # Alembic loads these by path, not as a package
+]
+"src/**/router.py" = [
+    "PLR0913", # an endpoint lists its parameters and dependencies
+    "PLR0917",
+]
+"src/**/{commands,queries}.py" = [
+    "PLR0913", # a transaction script or query takes its session, graph and the request's values
+    "PLR0917",
+]
 "tests/**/*.py" = [
     "S101",    # assert is fine in tests
     "PLR2004", # magic values are fine in tests
@@ -94,6 +107,8 @@ addopts = [
 
 [tool.coverage.run]
 branch = true
+# SQLAlchemy's async engine runs on greenlets; trace them too.
+concurrency = ["thread", "greenlet"]
 source = ["src/go_beyond_your_stack"]
 
 [tool.coverage.report]
