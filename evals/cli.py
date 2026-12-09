@@ -19,10 +19,10 @@ from evals.rows import ErrorRow, Row
 from evals.runner import pending_pairs, run_cases
 from evals.snapshot import UnknownIncrementError, draft_questions, increment_requests, source_of
 from evals.store import BASELINE_NAME, RunConfig, RunError, RunStore
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_checks.generator import explain_back_agent, make_generator
-from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError
-from go_beyond_your_stack.skill_graph.loader import load_skill_graph
+from stackshift.settings import Settings
+from stackshift.skill_checks.generator import explain_back_agent, make_generator
+from stackshift.skill_checks.llm import LlmUnavailableError
+from stackshift.skill_graph.loader import load_skill_graph
 
 _REPORT = "report.md"
 

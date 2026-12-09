@@ -5,13 +5,13 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from go_beyond_your_stack.skill_checks.answers import MAX_ANSWER_LENGTH
-from go_beyond_your_stack.skill_checks.grading import (
+from stackshift.skill_checks.answers import MAX_ANSWER_LENGTH
+from stackshift.skill_checks.grading import (
     CriterionOutcome,
     CriterionResult,
     ExplainBackGrading,
 )
-from go_beyond_your_stack.skill_checks.question_bank import (
+from stackshift.skill_checks.question_bank import (
     Counts,
     ExplainBackDraft,
     FillReport,
@@ -25,7 +25,7 @@ from go_beyond_your_stack.skill_checks.question_bank import (
     repeats,
     rubric_of,
 )
-from go_beyond_your_stack.skill_checks.questions import MultipleChoice, Rubric
+from stackshift.skill_checks.questions import MultipleChoice, Rubric
 from tests.question_bank import RIGHT, explain_back_draft, multiple_choice, multiple_choice_draft
 
 

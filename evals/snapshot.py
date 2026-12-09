@@ -10,10 +10,10 @@ from collections.abc import Sequence
 from datetime import date
 
 from evals.datasets import Question
-from go_beyond_your_stack.skill_checks.generator import GenerationRequest, Generator
-from go_beyond_your_stack.skill_checks.question_bank import ExplainBackDraft, rubric_of
-from go_beyond_your_stack.skill_checks.questions import Rubric
-from go_beyond_your_stack.skill_graph.graph import SkillGraph
+from stackshift.skill_checks.generator import GenerationRequest, Generator
+from stackshift.skill_checks.question_bank import ExplainBackDraft, rubric_of
+from stackshift.skill_checks.questions import Rubric
+from stackshift.skill_graph.graph import SkillGraph
 
 
 class UnknownIncrementError(ValueError):

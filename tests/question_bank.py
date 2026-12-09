@@ -6,7 +6,7 @@ from copy import deepcopy
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from go_beyond_your_stack.skill_checks.models import QuestionRow
+from stackshift.skill_checks.models import QuestionRow
 from tests.skill_graph_levels import LEVELS
 
 CREATED_AT = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)

@@ -10,10 +10,10 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_checks.cli import main
-from go_beyond_your_stack.skill_checks.models import QuestionRow
-from go_beyond_your_stack.skill_checks.questions import MultipleChoice, Rubric
+from stackshift.settings import Settings
+from stackshift.skill_checks.cli import main
+from stackshift.skill_checks.models import QuestionRow
+from stackshift.skill_checks.questions import MultipleChoice, Rubric
 from tests.api.helpers import make_settings
 from tests.generator_models import filling, right_option
 from tests.question_bank import explain_back_draft, multiple_choice_draft

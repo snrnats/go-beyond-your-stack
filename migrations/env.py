@@ -5,12 +5,12 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from go_beyond_your_stack.db import Base
-from go_beyond_your_stack.goals import models as goals_models
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_checks import models as skill_checks_models
-from go_beyond_your_stack.skills import models as skills_models
-from go_beyond_your_stack.users import models as users_models
+from stackshift.db import Base
+from stackshift.goals import models as goals_models
+from stackshift.settings import Settings
+from stackshift.skill_checks import models as skill_checks_models
+from stackshift.skills import models as skills_models
+from stackshift.users import models as users_models
 
 config = context.config
 if config.config_file_name and config.attributes.get("configure_logger", True):

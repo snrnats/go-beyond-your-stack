@@ -6,9 +6,9 @@ from datetime import datetime
 
 import pytest
 
-from go_beyond_your_stack.skill_checks.models import QuestionRow
-from go_beyond_your_stack.skill_checks.queries import count_questions, list_questions
-from go_beyond_your_stack.skill_checks.schemas import (
+from stackshift.skill_checks.models import QuestionRow
+from stackshift.skill_checks.queries import count_questions, list_questions
+from stackshift.skill_checks.schemas import (
     BankedExplainBackView,
     BankedMultipleChoiceView,
     QuestionCountView,

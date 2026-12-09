@@ -13,9 +13,9 @@ from sqlalchemy import create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_graph.graph import SkillGraph
-from go_beyond_your_stack.skill_graph.loader import parse_skill_graph
+from stackshift.settings import Settings
+from stackshift.skill_graph.graph import SkillGraph
+from stackshift.skill_graph.loader import parse_skill_graph
 from tests.skill_graph_levels import LEVELS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -63,14 +63,14 @@ def _database(name: str, template: str | None = None) -> Generator[str]:
 @pytest.fixture(scope="session")
 def database_url(worker_id: str) -> Iterator[str]:
     """A migrated database for this xdist worker, created once per test session."""
-    with _database(f"gbys_test_{worker_id}_{uuid4().hex[:8]}") as url:
+    with _database(f"stackshift_test_{worker_id}_{uuid4().hex[:8]}") as url:
         yield url
 
 
 @pytest.fixture(scope="session")
 def empty_database(worker_id: str) -> Iterator[str]:
     """The name of a migrated database for this xdist worker that no test writes to."""
-    with _database(f"gbys_empty_{worker_id}_{uuid4().hex[:8]}") as url:
+    with _database(f"stackshift_empty_{worker_id}_{uuid4().hex[:8]}") as url:
         yield str(make_url(url).database)
 
 

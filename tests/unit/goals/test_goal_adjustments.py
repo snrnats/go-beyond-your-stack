@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment, adjustment_problems
+from stackshift.goals.goal_adjustments import GoalAdjustment, adjustment_problems
 from tests.unit.goals.factories import make_graph
 
 

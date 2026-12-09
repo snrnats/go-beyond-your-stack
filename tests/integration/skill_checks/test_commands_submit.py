@@ -7,19 +7,19 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.problems import ProblemError
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_checks.answers import Answer
-from go_beyond_your_stack.skill_checks.commands import submit_skill_check
-from go_beyond_your_stack.skill_checks.models import SkillCheckQuestionRow, SkillCheckRow
-from go_beyond_your_stack.skill_checks.queries import read_skill_check
-from go_beyond_your_stack.skill_checks.tasks import (
+from stackshift.problems import ProblemError
+from stackshift.settings import Settings
+from stackshift.skill_checks.answers import Answer
+from stackshift.skill_checks.commands import submit_skill_check
+from stackshift.skill_checks.models import SkillCheckQuestionRow, SkillCheckRow
+from stackshift.skill_checks.queries import read_skill_check
+from stackshift.skill_checks.tasks import (
     GRADE_SKILL_CHECK,
     create_queue,
     queue_grading,
 )
-from go_beyond_your_stack.users.commands import lock_user
-from go_beyond_your_stack.users.models import UserRow
+from stackshift.users.commands import lock_user
+from stackshift.users.models import UserRow
 from tests.grader_models import all_met
 from tests.integration.skill_checks.helpers import (
     EXPLAINED,

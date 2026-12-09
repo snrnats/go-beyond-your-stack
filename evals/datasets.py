@@ -17,9 +17,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from evals.rows import Label
-from go_beyond_your_stack.skill_checks.answers import MAX_ANSWER_LENGTH
-from go_beyond_your_stack.skill_checks.grading import too_short_to_grade
-from go_beyond_your_stack.skill_checks.questions import Rubric
+from stackshift.skill_checks.answers import MAX_ANSWER_LENGTH
+from stackshift.skill_checks.grading import too_short_to_grade
+from stackshift.skill_checks.questions import Rubric
 
 DATASETS = Path(__file__).parent / "datasets"
 QUESTIONS = DATASETS / "questions.json"

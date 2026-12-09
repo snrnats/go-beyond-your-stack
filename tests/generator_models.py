@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from go_beyond_your_stack.skill_checks.generator import (
+from stackshift.skill_checks.generator import (
     EXPLAIN_BACK_INSTRUCTIONS,
     MULTIPLE_CHOICE_INSTRUCTIONS,
     SOLVER_INSTRUCTIONS,

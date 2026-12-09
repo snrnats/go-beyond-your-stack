@@ -4,8 +4,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from go_beyond_your_stack.goals.path import Increment
-from go_beyond_your_stack.goals.progress import (
+from stackshift.goals.path import Increment
+from stackshift.goals.progress import (
     NextRun,
     days_since,
     gap_changes_beyond,
@@ -13,7 +13,7 @@ from go_beyond_your_stack.goals.progress import (
     next_run,
     raised_level,
 )
-from go_beyond_your_stack.goals.steps import Step, StepState
+from stackshift.goals.steps import Step, StepState
 from tests.unit.goals.factories import AT, make_graph, step, topic
 
 # Increment (2, 3) has Topics t1 and t2; (2, 1) has none, so one placeholder step.

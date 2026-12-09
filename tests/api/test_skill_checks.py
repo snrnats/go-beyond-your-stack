@@ -4,8 +4,8 @@ from uuid import uuid4
 import pytest
 from procrastinate.testing import InMemoryConnector
 
-from go_beyond_your_stack.clock import utc_now
-from go_beyond_your_stack.skill_checks.tasks import GRADE_SKILL_CHECK
+from stackshift.clock import utc_now
+from stackshift.skill_checks.tasks import GRADE_SKILL_CHECK
 from tests.api.helpers import (
     NOW,
     assert_problem,

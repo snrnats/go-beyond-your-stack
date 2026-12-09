@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from go_beyond_your_stack.clock import utc_now
+from stackshift.clock import utc_now
 from tests.api.helpers import (
     NOW,
     assert_problem,

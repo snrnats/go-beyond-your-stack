@@ -3,8 +3,8 @@ from datetime import date
 import pytest
 
 from evals.snapshot import UnknownIncrementError, draft_questions, increment_requests, source_of
-from go_beyond_your_stack.skill_checks.generator import GenerationRequest
-from go_beyond_your_stack.skill_checks.question_bank import ExplainBackDraft
+from stackshift.skill_checks.generator import GenerationRequest
+from stackshift.skill_checks.question_bank import ExplainBackDraft
 from tests.question_bank import explain_back_draft
 
 pytestmark = pytest.mark.anyio

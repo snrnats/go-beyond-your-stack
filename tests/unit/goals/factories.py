@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 from itertools import count
 from uuid import UUID
 
-from go_beyond_your_stack.goals.gap import AssumedLevel, GapItem, Origin
-from go_beyond_your_stack.goals.steps import Completion, Step, StepState
-from go_beyond_your_stack.skill_graph.graph import (
+from stackshift.goals.gap import AssumedLevel, GapItem, Origin
+from stackshift.goals.steps import Completion, Step, StepState
+from stackshift.skill_graph.graph import (
     Level,
     Prerequisite,
     Skill,

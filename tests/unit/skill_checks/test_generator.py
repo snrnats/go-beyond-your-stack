@@ -9,7 +9,7 @@ from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
-from go_beyond_your_stack.skill_checks.generator import (
+from stackshift.skill_checks.generator import (
     EXPLAIN_BACK_INSTRUCTIONS,
     MULTIPLE_CHOICE_INSTRUCTIONS,
     SOLVER_INSTRUCTIONS,
@@ -19,9 +19,9 @@ from go_beyond_your_stack.skill_checks.generator import (
     make_solver,
     multiple_choice_agent,
 )
-from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError, outage_model
-from go_beyond_your_stack.skill_checks.question_bank import ExplainBackDraft, MultipleChoiceDraft
-from go_beyond_your_stack.skill_graph.graph import Topic
+from stackshift.skill_checks.llm import LlmUnavailableError, outage_model
+from stackshift.skill_checks.question_bank import ExplainBackDraft, MultipleChoiceDraft
+from stackshift.skill_graph.graph import Topic
 from tests.grader_models import provider_down, requested, scripted
 from tests.question_bank import (
     RIGHT,

@@ -23,9 +23,9 @@ from evals.metering import (
 )
 from evals.models import ModelFor
 from evals.rows import CriterionRow, ErrorRow, Failure, Row
-from go_beyond_your_stack.skill_checks.grader import make_grader
-from go_beyond_your_stack.skill_checks.grading import CriterionResult, explain_back_score
-from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError
+from stackshift.skill_checks.grader import make_grader
+from stackshift.skill_checks.grading import CriterionResult, explain_back_score
+from stackshift.skill_checks.llm import LlmUnavailableError
 
 
 @dataclass(frozen=True)

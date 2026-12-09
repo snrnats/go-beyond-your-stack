@@ -3,10 +3,10 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import update
 
-from go_beyond_your_stack.goals.commands import complete_step, set_adjustment, set_goal
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
-from go_beyond_your_stack.goals.models import StepRow
-from go_beyond_your_stack.goals.queries import increment_in_path
+from stackshift.goals.commands import complete_step, set_adjustment, set_goal
+from stackshift.goals.goal_adjustments import GoalAdjustment
+from stackshift.goals.models import StepRow
+from stackshift.goals.queries import increment_in_path
 
 pytestmark = pytest.mark.anyio
 

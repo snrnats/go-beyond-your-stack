@@ -6,8 +6,8 @@ from uuid import UUID
 import pytest
 from pydantic import AwareDatetime, BaseModel
 
-from go_beyond_your_stack.pagination import Page, decode_cursor, encode_cursor
-from go_beyond_your_stack.problems import ProblemError
+from stackshift.pagination import Page, decode_cursor, encode_cursor
+from stackshift.problems import ProblemError
 
 
 class Position(BaseModel):

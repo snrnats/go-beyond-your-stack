@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.skills.skill_entries import (
+from stackshift.skills.skill_entries import (
     SkillChange,
     SkillEntry,
     apply_changes,

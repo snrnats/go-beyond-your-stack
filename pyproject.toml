@@ -1,5 +1,5 @@
 [project]
-name = "go-beyond-your-stack"
+name = "stackshift"
 version = "0.1.0"
 description = "Turns a developer's current skills and a goal into a personal learning path."
 requires-python = ">=3.13"
@@ -19,8 +19,8 @@ dependencies = [
 ]
 
 [project.scripts]
-go-beyond-your-stack = "go_beyond_your_stack.main:run"
-fill-question-bank = "go_beyond_your_stack.skill_checks.cli:main"
+stackshift = "stackshift.main:run"
+fill-question-bank = "stackshift.skill_checks.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -110,7 +110,7 @@ unused-ignore-comment = "warn"
 [tool.pytest]
 testpaths = ["tests"]
 addopts = [
-    "--cov=go_beyond_your_stack",
+    "--cov=stackshift",
     "--cov-report=term-missing",
     "--cov-fail-under=80",
 ]
@@ -119,7 +119,7 @@ addopts = [
 branch = true
 # SQLAlchemy's async engine runs on greenlets; trace them too.
 concurrency = ["thread", "greenlet"]
-source = ["src/go_beyond_your_stack"]
+source = ["src/stackshift"]
 
 [tool.coverage.report]
 exclude_also = [

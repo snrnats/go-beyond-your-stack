@@ -448,97 +448,6 @@ wheels = [
 ]
 
 [[package]]
-name = "go-beyond-your-stack"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "fastapi" },
-    { name = "openinference-instrumentation-pydantic-ai" },
-    { name = "opentelemetry-exporter-otlp-proto-http" },
-    { name = "opentelemetry-sdk" },
-    { name = "procrastinate" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "pydantic-ai-slim", extra = ["anthropic"] },
-    { name = "pydantic-settings" },
-    { name = "rapidfuzz" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.dev-dependencies]
-audit = [
-    { name = "pip-audit" },
-]
-dev = [
-    { name = "httpx" },
-    { name = "hypothesis" },
-    { name = "pip-audit" },
-    { name = "prek" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-hooks = [
-    { name = "prek" },
-]
-lint = [
-    { name = "ruff" },
-    { name = "ty" },
-]
-test = [
-    { name = "httpx" },
-    { name = "hypothesis" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-xdist" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.20.1" },
-    { name = "fastapi", specifier = ">=0.165.2" },
-    { name = "openinference-instrumentation-pydantic-ai", specifier = ">=0.1.41" },
-    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.46.1" },
-    { name = "opentelemetry-sdk", specifier = ">=1.46.1" },
-    { name = "procrastinate", specifier = ">=3.12,<3.13" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
-    { name = "pydantic-ai-slim", extras = ["anthropic"], specifier = ">=2.79.0" },
-    { name = "pydantic-settings", specifier = ">=2.16.4" },
-    { name = "rapidfuzz", specifier = ">=3.14.7" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.56.0" },
-]
-
-[package.metadata.requires-dev]
-audit = [{ name = "pip-audit", specifier = ">=2.10.1" }]
-dev = [
-    { name = "httpx", specifier = ">=0.29.0" },
-    { name = "hypothesis", specifier = ">=6.170.33" },
-    { name = "pip-audit", specifier = ">=2.10.1" },
-    { name = "prek", specifier = ">=0.6.1" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "pytest-xdist", specifier = ">=3.8.0" },
-    { name = "ruff", specifier = ">=0.17.6" },
-    { name = "ty", specifier = ">=1.3.0" },
-]
-hooks = [{ name = "prek", specifier = ">=0.6.1" }]
-lint = [
-    { name = "ruff", specifier = ">=0.17.6" },
-    { name = "ty", specifier = ">=1.3.0" },
-]
-test = [
-    { name = "httpx", specifier = ">=0.29.0" },
-    { name = "hypothesis", specifier = ">=6.170.33" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "pytest-xdist", specifier = ">=3.8.0" },
-]
-
-[[package]]
 name = "googleapis-common-protos"
 version = "1.76.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2060,6 +1969,97 @@ wheels = [
 [package.optional-dependencies]
 asyncio = [
     { name = "greenlet" },
+]
+
+[[package]]
+name = "stackshift"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "openinference-instrumentation-pydantic-ai" },
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-sdk" },
+    { name = "procrastinate" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic-ai-slim", extra = ["anthropic"] },
+    { name = "pydantic-settings" },
+    { name = "rapidfuzz" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.dev-dependencies]
+audit = [
+    { name = "pip-audit" },
+]
+dev = [
+    { name = "httpx" },
+    { name = "hypothesis" },
+    { name = "pip-audit" },
+    { name = "prek" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+hooks = [
+    { name = "prek" },
+]
+lint = [
+    { name = "ruff" },
+    { name = "ty" },
+]
+test = [
+    { name = "httpx" },
+    { name = "hypothesis" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.20.1" },
+    { name = "fastapi", specifier = ">=0.165.2" },
+    { name = "openinference-instrumentation-pydantic-ai", specifier = ">=0.1.41" },
+    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.46.1" },
+    { name = "opentelemetry-sdk", specifier = ">=1.46.1" },
+    { name = "procrastinate", specifier = ">=3.12,<3.13" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
+    { name = "pydantic-ai-slim", extras = ["anthropic"], specifier = ">=2.79.0" },
+    { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "rapidfuzz", specifier = ">=3.14.7" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.56.0" },
+]
+
+[package.metadata.requires-dev]
+audit = [{ name = "pip-audit", specifier = ">=2.10.1" }]
+dev = [
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "hypothesis", specifier = ">=6.170.33" },
+    { name = "pip-audit", specifier = ">=2.10.1" },
+    { name = "prek", specifier = ">=0.6.1" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "pytest-xdist", specifier = ">=3.8.0" },
+    { name = "ruff", specifier = ">=0.17.6" },
+    { name = "ty", specifier = ">=1.3.0" },
+]
+hooks = [{ name = "prek", specifier = ">=0.6.1" }]
+lint = [
+    { name = "ruff", specifier = ">=0.17.6" },
+    { name = "ty", specifier = ">=1.3.0" },
+]
+test = [
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "hypothesis", specifier = ">=6.170.33" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "pytest-xdist", specifier = ">=3.8.0" },
 ]
 
 [[package]]

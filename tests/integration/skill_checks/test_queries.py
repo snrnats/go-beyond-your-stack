@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.skill_checks.queries import list_skill_checks
+from stackshift.skill_checks.queries import list_skill_checks
 from tests.integration.skill_checks.helpers import MINUTE, NOW, fill_bank, ids, new_goal, start
 
 pytestmark = pytest.mark.anyio

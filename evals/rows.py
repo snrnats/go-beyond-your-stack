@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from go_beyond_your_stack.skill_checks.grading import CriterionOutcome
+from stackshift.skill_checks.grading import CriterionOutcome
 
 # What a labelled Criterion is: the grader's `not_assessed` is never a label.
 type Label = Literal["met", "not_met"]

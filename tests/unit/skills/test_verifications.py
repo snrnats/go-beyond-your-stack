@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.skills.verifications import is_current, verified_level
+from stackshift.skills.verifications import is_current, verified_level
 
 
 @pytest.mark.parametrize(

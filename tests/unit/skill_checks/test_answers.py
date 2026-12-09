@@ -2,8 +2,8 @@ from uuid import UUID
 
 import pytest
 
-from go_beyond_your_stack.skill_checks.answers import Answer, answer_problems
-from go_beyond_your_stack.skill_checks.questions import QuestionKind
+from stackshift.skill_checks.answers import Answer, answer_problems
+from stackshift.skill_checks.questions import QuestionKind
 
 MC, EB, OTHER = UUID(int=1), UUID(int=2), UUID(int=9)
 KINDS: dict[UUID, QuestionKind] = {MC: "mc", EB: "eb"}

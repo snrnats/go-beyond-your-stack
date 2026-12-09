@@ -3,7 +3,7 @@ from fractions import Fraction
 
 import pytest
 
-from go_beyond_your_stack.skill_checks.grading import (
+from stackshift.skill_checks.grading import (
     CriterionOutcome,
     CriterionResult,
     Judgement,
@@ -17,7 +17,7 @@ from go_beyond_your_stack.skill_checks.grading import (
     too_short_to_grade,
     verdict,
 )
-from go_beyond_your_stack.skill_checks.questions import MultipleChoice, Rubric
+from stackshift.skill_checks.questions import MultipleChoice, Rubric
 from tests.question_bank import multiple_choice, rubric
 
 # Three Criteria, K1 to K3, worth 2, 1 and 1 points.

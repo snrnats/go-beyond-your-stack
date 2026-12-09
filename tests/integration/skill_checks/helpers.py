@@ -11,29 +11,29 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from go_beyond_your_stack.goals.commands import set_goal
-from go_beyond_your_stack.skill_checks.answers import Answer
-from go_beyond_your_stack.skill_checks.commands import (
+from stackshift.goals.commands import set_goal
+from stackshift.skill_checks.answers import Answer
+from stackshift.skill_checks.commands import (
     QueueGrading,
     grade_skill_check,
     start_skill_check,
     submit_skill_check,
 )
-from go_beyond_your_stack.skill_checks.grader import Grader
-from go_beyond_your_stack.skill_checks.grading import (
+from stackshift.skill_checks.grader import Grader
+from stackshift.skill_checks.grading import (
     CriterionOutcome,
     CriterionResult,
     ExplainBackGrading,
     Scoring,
 )
-from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError
-from go_beyond_your_stack.skill_checks.models import (
+from stackshift.skill_checks.llm import LlmUnavailableError
+from stackshift.skill_checks.models import (
     QuestionRow,
     SkillCheckQuestionRow,
     SkillCheckRow,
 )
-from go_beyond_your_stack.skill_checks.questions import CheckLength, Rubric
-from go_beyond_your_stack.skill_checks.schemas import SkillCheckView
+from stackshift.skill_checks.questions import CheckLength, Rubric
+from stackshift.skill_checks.schemas import SkillCheckView
 from tests.question_bank import questions
 
 NOW = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)

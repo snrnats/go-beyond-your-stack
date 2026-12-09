@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.skill_graph.graph import (
+from stackshift.skill_graph.graph import (
     GoalTemplate,
     Level,
     Prerequisite,

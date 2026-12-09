@@ -18,8 +18,8 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from evals.rows import ErrorRow, Row
-from go_beyond_your_stack.skill_checks.grader import INSTRUCTIONS, Judgements, grading_prompt
-from go_beyond_your_stack.skill_checks.questions import Rubric
+from stackshift.skill_checks.grader import INSTRUCTIONS, Judgements, grading_prompt
+from stackshift.skill_checks.questions import Rubric
 
 _ROOT = Path(__file__).parent
 RUNS = _ROOT / "runs" / "grader"

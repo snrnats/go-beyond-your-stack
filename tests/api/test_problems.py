@@ -5,7 +5,7 @@ from fastapi import HTTPException, Path
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
-from go_beyond_your_stack.problems import PROBLEM_TYPE_BASE, ProblemError
+from stackshift.problems import PROBLEM_TYPE_BASE, ProblemError
 from tests.api.helpers import make_app
 
 

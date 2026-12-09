@@ -4,15 +4,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from go_beyond_your_stack.goals.gap import AssumedLevel
-from go_beyond_your_stack.goals.path import (
+from stackshift.goals.gap import AssumedLevel
+from stackshift.goals.path import (
     Increment,
     increment_topics,
     order_increments,
     primary_skills,
     skill_increments,
 )
-from go_beyond_your_stack.skill_graph.graph import SkillGraph
+from stackshift.skill_graph.graph import SkillGraph
 from tests.unit.goals.factories import item, make_graph, prerequisite, topic, transfer
 
 

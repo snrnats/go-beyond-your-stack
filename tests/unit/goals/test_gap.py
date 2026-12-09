@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from go_beyond_your_stack.goals.gap import (
+from stackshift.goals.gap import (
     AssumedLevel,
     CoveredSkill,
     Gap,
@@ -11,8 +11,8 @@ from go_beyond_your_stack.goals.gap import (
     calculate_gap,
     required_skills,
 )
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
-from go_beyond_your_stack.skill_graph.graph import TargetSkill
+from stackshift.goals.goal_adjustments import GoalAdjustment
+from stackshift.skill_graph.graph import TargetSkill
 from tests.unit.goals.factories import item, make_graph, prerequisite, transfer
 
 # 3 needs 2 at level 2, 2 needs 1 at level 1; 4 needs 1 at level 3.

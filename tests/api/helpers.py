@@ -8,11 +8,11 @@ from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from pydantic_ai.models import Model
 
-from go_beyond_your_stack.clock import utc_now
-from go_beyond_your_stack.main import create_app
-from go_beyond_your_stack.settings import Settings
+from stackshift.clock import utc_now
+from stackshift.main import create_app
+from stackshift.settings import Settings
 
-PROBLEMS = "https://go-beyond-your-stack.internal/problems/"
+PROBLEMS = "https://stackshift.internal/problems/"
 NOW = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
 
 

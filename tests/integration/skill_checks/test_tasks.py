@@ -10,9 +10,9 @@ from procrastinate.testing import InMemoryConnector
 from pydantic_ai.messages import ModelResponse
 from pydantic_ai.models.function import FunctionModel
 
-from go_beyond_your_stack.clock import utc_now
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_checks.tasks import (
+from stackshift.clock import utc_now
+from stackshift.settings import Settings
+from stackshift.skill_checks.tasks import (
     GRADE_SKILL_CHECK,
     REQUEUE_STALLED_JOBS,
     create_queue,

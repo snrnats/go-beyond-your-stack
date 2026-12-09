@@ -7,18 +7,18 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.goals.commands import complete_step, set_adjustment, skip_step
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
-from go_beyond_your_stack.goals.models import GoalRow
-from go_beyond_your_stack.goals.queries import read_goal, read_next
-from go_beyond_your_stack.skill_checks.commands import grade_skill_check
-from go_beyond_your_stack.skill_checks.grading import ExplainBackGrading
-from go_beyond_your_stack.skill_checks.queries import list_skill_checks, read_skill_check
-from go_beyond_your_stack.skill_checks.questions import Rubric
-from go_beyond_your_stack.skill_graph.loader import parse_skill_graph
-from go_beyond_your_stack.skills.models import SkillEntryRow, VerificationRow
-from go_beyond_your_stack.users.commands import erase_user, lock_user
-from go_beyond_your_stack.users.models import UserRow
+from stackshift.goals.commands import complete_step, set_adjustment, skip_step
+from stackshift.goals.goal_adjustments import GoalAdjustment
+from stackshift.goals.models import GoalRow
+from stackshift.goals.queries import read_goal, read_next
+from stackshift.skill_checks.commands import grade_skill_check
+from stackshift.skill_checks.grading import ExplainBackGrading
+from stackshift.skill_checks.queries import list_skill_checks, read_skill_check
+from stackshift.skill_checks.questions import Rubric
+from stackshift.skill_graph.loader import parse_skill_graph
+from stackshift.skills.models import SkillEntryRow, VerificationRow
+from stackshift.users.commands import erase_user, lock_user
+from stackshift.users.models import UserRow
 from tests.integration.skill_checks.helpers import (
     EXPLAINED,
     MINUTE,
@@ -41,7 +41,7 @@ from tests.integration.skill_checks.helpers import (
 pytestmark = pytest.mark.anyio
 
 GRADED_AT = NOW + 5 * MINUTE
-COMMANDS_LOGGER = "go_beyond_your_stack.skill_checks.commands"
+COMMANDS_LOGGER = "stackshift.skill_checks.commands"
 K123 = ["K1", "K2", "K3"]
 
 

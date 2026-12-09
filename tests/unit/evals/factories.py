@@ -3,7 +3,7 @@
 from evals.datasets import GraderCase, Question
 from evals.grader_suite import Limits
 from evals.rows import CriterionRow, Row, Usage
-from go_beyond_your_stack.skill_checks.questions import Rubric
+from stackshift.skill_checks.questions import Rubric
 
 LIMITS = Limits(effort="medium", timeout=5, attempts=2, retry_delay=0, ceiling=5)
 ANSWER = "Layers are cached. A changed layer rebuilds the ones after it."

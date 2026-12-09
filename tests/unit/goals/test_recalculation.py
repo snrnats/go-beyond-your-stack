@@ -4,11 +4,11 @@ from itertools import groupby
 from hypothesis import given
 from hypothesis import strategies as st
 
-from go_beyond_your_stack.goals.gap import calculate_gap
-from go_beyond_your_stack.goals.path import Increment
-from go_beyond_your_stack.goals.recalculation import build_new_path, recalculate_path
-from go_beyond_your_stack.goals.steps import Completion, Step
-from go_beyond_your_stack.skill_graph.graph import SkillGraph, TargetSkill
+from stackshift.goals.gap import calculate_gap
+from stackshift.goals.path import Increment
+from stackshift.goals.recalculation import build_new_path, recalculate_path
+from stackshift.goals.steps import Completion, Step
+from stackshift.skill_graph.graph import SkillGraph, TargetSkill
 from tests.unit.goals.factories import (
     AT,
     ids,

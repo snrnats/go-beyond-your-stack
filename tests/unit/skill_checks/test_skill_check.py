@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.skill_checks.skill_check import (
+from stackshift.skill_checks.skill_check import (
     TRANSITIONS,
     SkillCheckClosedError,
     abandon,

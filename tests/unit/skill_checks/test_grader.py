@@ -7,14 +7,14 @@ from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
-from go_beyond_your_stack.skill_checks.grader import (
+from stackshift.skill_checks.grader import (
     INSTRUCTIONS,
     grading_prompt,
     make_grader,
 )
-from go_beyond_your_stack.skill_checks.grading import CriterionOutcome, CriterionResult
-from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError, outage_model
-from go_beyond_your_stack.skill_checks.questions import Rubric
+from stackshift.skill_checks.grading import CriterionOutcome, CriterionResult
+from stackshift.skill_checks.llm import LlmUnavailableError, outage_model
+from stackshift.skill_checks.questions import Rubric
 from tests.grader_models import answer_in, met, not_met, provider_down, requested, scripted
 from tests.question_bank import rubric
 

@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from go_beyond_your_stack.goals.steps import (
+from stackshift.goals.steps import (
     Completion,
     Step,
     StepAction,

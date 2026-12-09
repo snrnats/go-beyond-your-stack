@@ -12,31 +12,31 @@ from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.skill_checks.commands import fill_question_bank
-from go_beyond_your_stack.skill_checks.generator import (
+from stackshift.skill_checks.commands import fill_question_bank
+from stackshift.skill_checks.generator import (
     GenerationRequest,
     explain_back_agent,
     make_generator,
     make_solver,
     multiple_choice_agent,
 )
-from go_beyond_your_stack.skill_checks.grader import make_grader
-from go_beyond_your_stack.skill_checks.grading import (
+from stackshift.skill_checks.grader import make_grader
+from stackshift.skill_checks.grading import (
     CriterionOutcome,
     CriterionResult,
     ExplainBackGrading,
 )
-from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError, outage_model
-from go_beyond_your_stack.skill_checks.models import QuestionRow
-from go_beyond_your_stack.skill_checks.question_bank import (
+from stackshift.skill_checks.llm import LlmUnavailableError, outage_model
+from stackshift.skill_checks.models import QuestionRow
+from stackshift.skill_checks.question_bank import (
     Counts,
     ExplainBackDraft,
     FillReport,
     MultipleChoiceDraft,
     multiple_choice_of,
 )
-from go_beyond_your_stack.skill_checks.questions import MultipleChoice, Rubric
-from go_beyond_your_stack.skill_graph.loader import parse_skill_graph
+from stackshift.skill_checks.questions import MultipleChoice, Rubric
+from stackshift.skill_graph.loader import parse_skill_graph
 from tests.integration.skill_checks.helpers import NOW, PROVIDER_DOWN, fill_bank
 from tests.question_bank import (
     RIGHT,

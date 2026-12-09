@@ -1,4 +1,4 @@
-# Go Beyond Your Stack
+# Stackshift
 
 A service that takes a developer's current skills and a goal and returns a personal learning path they can work through step by step.
 

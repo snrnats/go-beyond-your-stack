@@ -5,11 +5,11 @@ from alembic.runtime.migration import MigrationContext
 from sqlalchemy import create_engine, text
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.db import Base
-from go_beyond_your_stack.goals import models as goals_models
-from go_beyond_your_stack.skill_checks import models as skill_checks_models
-from go_beyond_your_stack.skills import models as skills_models
-from go_beyond_your_stack.users import models as users_models
+from stackshift.db import Base
+from stackshift.goals import models as goals_models
+from stackshift.skill_checks import models as skill_checks_models
+from stackshift.skills import models as skills_models
+from stackshift.users import models as users_models
 from tests.conftest import REPO_ROOT
 
 del goals_models, skill_checks_models, skills_models, users_models  # imported for their tables only

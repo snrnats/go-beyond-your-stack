@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from go_beyond_your_stack.settings import Settings
+from stackshift.settings import Settings
 
 
 def test_the_skill_check_defaults_are_the_specified_ones():

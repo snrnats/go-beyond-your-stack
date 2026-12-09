@@ -6,19 +6,19 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.goals.commands import complete_step, set_adjustment, set_goal
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
-from go_beyond_your_stack.problems import ProblemError
-from go_beyond_your_stack.skill_checks.commands import start_skill_check
-from go_beyond_your_stack.skill_checks.models import (
+from stackshift.goals.commands import complete_step, set_adjustment, set_goal
+from stackshift.goals.goal_adjustments import GoalAdjustment
+from stackshift.problems import ProblemError
+from stackshift.skill_checks.commands import start_skill_check
+from stackshift.skill_checks.models import (
     QuestionRow,
     SkillCheckQuestionRow,
     SkillCheckRow,
 )
-from go_beyond_your_stack.skill_checks.queries import read_skill_check
-from go_beyond_your_stack.skill_checks.questions import CheckLength
-from go_beyond_your_stack.users.commands import lock_user
-from go_beyond_your_stack.users.models import UserRow
+from stackshift.skill_checks.queries import read_skill_check
+from stackshift.skill_checks.questions import CheckLength
+from stackshift.users.commands import lock_user
+from stackshift.users.models import UserRow
 from tests.integration.skill_checks.helpers import (
     LENGTH,
     MINUTE,

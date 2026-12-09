@@ -10,7 +10,7 @@ from evals.grader_suite import Limits, grade_case
 from evals.metering import Attempt, served_other_model, status_of
 from evals.models import UnusableModelError, model_for
 from evals.rows import ErrorRow, Row
-from go_beyond_your_stack.skill_checks.llm import outage_model
+from stackshift.skill_checks.llm import outage_model
 from tests.grader_models import met, provider_down, scripted
 from tests.unit.evals.factories import ANSWER, LIMITS, case
 

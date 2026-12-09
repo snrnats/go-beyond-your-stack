@@ -6,14 +6,14 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.problems import ProblemError
-from go_beyond_your_stack.skills.commands import record_verification, update_skills
-from go_beyond_your_stack.skills.models import SkillEntryRow, VerificationRow
-from go_beyond_your_stack.skills.queries import list_skill_entries
-from go_beyond_your_stack.skills.schemas import SkillEntryView
-from go_beyond_your_stack.skills.skill_entries import SkillChange
-from go_beyond_your_stack.users.commands import lock_user
-from go_beyond_your_stack.users.models import UserRow
+from stackshift.problems import ProblemError
+from stackshift.skills.commands import record_verification, update_skills
+from stackshift.skills.models import SkillEntryRow, VerificationRow
+from stackshift.skills.queries import list_skill_entries
+from stackshift.skills.schemas import SkillEntryView
+from stackshift.skills.skill_entries import SkillChange
+from stackshift.users.commands import lock_user
+from stackshift.users.models import UserRow
 
 pytestmark = pytest.mark.anyio
 

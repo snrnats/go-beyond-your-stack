@@ -2,7 +2,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from go_beyond_your_stack.skill_checks.evidence import find_evidence
+from stackshift.skill_checks.evidence import find_evidence
 
 ANSWER = "A hash map gives  constant-time lookups,\nbecause the Key is hashed to a bucket."
 

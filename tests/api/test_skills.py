@@ -2,7 +2,7 @@ import pytest
 
 from tests.api.helpers import make_settings, start
 
-PROBLEMS = "https://go-beyond-your-stack.internal/problems/"
+PROBLEMS = "https://stackshift.internal/problems/"
 
 
 def skills_url(user_id: str) -> str:

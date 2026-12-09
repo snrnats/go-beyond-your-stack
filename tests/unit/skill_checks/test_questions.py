@@ -6,7 +6,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
-from go_beyond_your_stack.skill_checks.questions import (
+from stackshift.skill_checks.questions import (
     CheckLength,
     MultipleChoice,
     NoQuestionsError,

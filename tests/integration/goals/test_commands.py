@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.goals.commands import (
+from stackshift.goals.commands import (
     complete_step,
     delete_adjustment,
     recalculate_outdated_goals,
@@ -17,17 +17,17 @@ from go_beyond_your_stack.goals.commands import (
     set_goal,
     skip_step,
 )
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
-from go_beyond_your_stack.goals.models import GoalAdjustmentRow, GoalRow, StepRow
-from go_beyond_your_stack.goals.queries import read_goal
-from go_beyond_your_stack.goals.schemas import CompletionView, GoalView, StepView
-from go_beyond_your_stack.problems import ProblemError
-from go_beyond_your_stack.skill_graph.graph import Topic
-from go_beyond_your_stack.skills.commands import update_skills
-from go_beyond_your_stack.skills.queries import list_skill_entries
-from go_beyond_your_stack.skills.skill_entries import SkillChange
-from go_beyond_your_stack.users.commands import lock_user
-from go_beyond_your_stack.users.models import UserRow
+from stackshift.goals.goal_adjustments import GoalAdjustment
+from stackshift.goals.models import GoalAdjustmentRow, GoalRow, StepRow
+from stackshift.goals.queries import read_goal
+from stackshift.goals.schemas import CompletionView, GoalView, StepView
+from stackshift.problems import ProblemError
+from stackshift.skill_graph.graph import Topic
+from stackshift.skills.commands import update_skills
+from stackshift.skills.queries import list_skill_entries
+from stackshift.skills.skill_entries import SkillChange
+from stackshift.users.commands import lock_user
+from stackshift.users.models import UserRow
 
 pytestmark = pytest.mark.anyio
 

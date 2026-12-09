@@ -5,9 +5,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_graph.graph import TargetSkill
-from go_beyond_your_stack.skill_graph.loader import (
+from stackshift.settings import Settings
+from stackshift.skill_graph.graph import TargetSkill
+from stackshift.skill_graph.loader import (
     SkillGraphError,
     load_skill_graph,
     parse_skill_graph,

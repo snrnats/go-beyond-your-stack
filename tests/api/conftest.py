@@ -5,8 +5,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.settings import Settings
-from go_beyond_your_stack.skill_checks.models import QuestionRow
+from stackshift.settings import Settings
+from stackshift.skill_checks.models import QuestionRow
 from tests.api.helpers import make_settings, start
 from tests.grader_models import all_met
 from tests.question_bank import questions

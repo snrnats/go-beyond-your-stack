@@ -1,6 +1,6 @@
 import pytest
 
-from go_beyond_your_stack.problems import ProblemError, json_pointer, validation_errors
+from stackshift.problems import ProblemError, json_pointer, validation_errors
 
 
 @pytest.mark.parametrize(

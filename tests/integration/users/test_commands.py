@@ -6,17 +6,17 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from go_beyond_your_stack.goals.commands import set_adjustment, set_goal
-from go_beyond_your_stack.goals.goal_adjustments import GoalAdjustment
-from go_beyond_your_stack.goals.models import GoalAdjustmentRow, GoalRow, StepRow
-from go_beyond_your_stack.skill_checks.commands import start_skill_check
-from go_beyond_your_stack.skill_checks.models import SkillCheckQuestionRow, SkillCheckRow
-from go_beyond_your_stack.skill_checks.questions import CheckLength
-from go_beyond_your_stack.skills.commands import record_verification, update_skills
-from go_beyond_your_stack.skills.models import SkillEntryRow, VerificationRow
-from go_beyond_your_stack.skills.skill_entries import SkillChange
-from go_beyond_your_stack.users.commands import erase_user, lock_existing_user, lock_user
-from go_beyond_your_stack.users.models import UserRow
+from stackshift.goals.commands import set_adjustment, set_goal
+from stackshift.goals.goal_adjustments import GoalAdjustment
+from stackshift.goals.models import GoalAdjustmentRow, GoalRow, StepRow
+from stackshift.skill_checks.commands import start_skill_check
+from stackshift.skill_checks.models import SkillCheckQuestionRow, SkillCheckRow
+from stackshift.skill_checks.questions import CheckLength
+from stackshift.skills.commands import record_verification, update_skills
+from stackshift.skills.models import SkillEntryRow, VerificationRow
+from stackshift.skills.skill_entries import SkillChange
+from stackshift.users.commands import erase_user, lock_existing_user, lock_user
+from stackshift.users.models import UserRow
 from tests.question_bank import check_graph_data, questions
 
 pytestmark = pytest.mark.anyio

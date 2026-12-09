@@ -7,8 +7,8 @@ from hypothesis import given
 from hypothesis import strategies as st
 from procrastinate.jobs import Job
 
-from go_beyond_your_stack.clock import utc_now
-from go_beyond_your_stack.skill_checks.tasks import (
+from stackshift.clock import utc_now
+from stackshift.skill_checks.tasks import (
     GRADE_SKILL_CHECK,
     RegradeStrategy,
     SkillCheckPendingError,

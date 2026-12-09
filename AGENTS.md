@@ -1,10 +1,10 @@
-# Go Beyond Your Stack
+# Stackshift
 
-Go Beyond Your Stack is an internal API service that takes a developer's current skills and a goal and returns a personal learning path. It is meant to be used by other services that own user data and have a UI.
+Stackshift is an internal API service that takes a developer's current skills and a goal and returns a personal learning path. It is meant to be used by other services that own user data and have a UI.
 
 ## Stack and commands
 
-Python 3.13, uv, FastAPI, SQLAlchemy 2 + Alembic, PostgreSQL, Procrastinate, pydantic-ai. Code lives in `src/go_beyond_your_stack/`, tests in `tests/`.
+Python 3.13, uv, FastAPI, SQLAlchemy 2 + Alembic, PostgreSQL, Procrastinate, pydantic-ai. Code lives in `src/stackshift/`, tests in `tests/`.
 
 - `make dev`: install all deps and the git hooks (prek)
 - `make format`: format and auto-fix
