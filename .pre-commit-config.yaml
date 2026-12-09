@@ -15,7 +15,7 @@ repos:
         types_or: [python, pyi]
       - id: ty
         name: ty check
-        entry: uv run ty check src/ tests/
+        entry: uv run ty check src/ tests/ evals/
         language: system
         types_or: [python, pyi]
         pass_filenames: false
@@ -40,4 +40,5 @@ repos:
     hooks:
       - id: detect-secrets
         args: [--baseline, .secrets.baseline]
-        exclude: ^uv\.lock$
+        # The committed eval baseline holds hashes of the dataset and the prompt.
+        exclude: ^(uv\.lock|evals/baselines/.*)$

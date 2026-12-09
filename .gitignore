@@ -224,3 +224,6 @@ __marimo__/
 
 # MacOS
 .DS_Store
+
+# Eval runs: only a promoted baseline is kept, in evals/baselines/
+evals/runs/

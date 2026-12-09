@@ -1,0 +1,19 @@
+{
+  "label": "opus-5-5",
+  "model": "anthropic:claude-opus-5-5",
+  "effort": null,
+  "reps": 2,
+  "timeout": 60.0,
+  "attempts": 3,
+  "retry_delay": 1.0,
+  "ceiling": 300.0,
+  "dataset_hash": "edaf89308102b6e6",
+  "prompt_hash": "7c5cb25952dd9d37",
+  "versions": {
+    "pydantic-ai-slim": "2.79.0",
+    "anthropic": "2.18.0"
+  },
+  "git_commit": "6e88f97",
+  "git_dirty": true,
+  "started_at": "2026-12-09T01:45:24.523758Z"
+}

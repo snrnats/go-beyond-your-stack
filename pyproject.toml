@@ -87,6 +87,12 @@ ignore = [
     "PLR2004", # magic values are fine in tests
     "ANN",     # annotations optional in tests
 ]
+"evals/cli.py" = [
+    "T201",    # the commands print their reports
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["evals"]
 
 [tool.ruff.format]
 docstring-code-format = true

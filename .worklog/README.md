@@ -106,6 +106,18 @@ Then, I refined the product spec through a structured interview (/grill-with-doc
 - **Commits:** b25884233e0450ace9b3ee43b62e5774c28b90184cac7885999b6a1813b8152c
 - **Looking back:**
 
+### D6. Measure the grader with an offline eval before changing it
+
+- **When:** day 6
+- **Area:** agent feature, testing, tooling
+- **Context:** the tests cover the code around the LLM with scripted models. Nothing told us whether the model itself grades well, so every change to the prompt, the model or its settings was a guess.
+- **Options considered:** adopt an eval framework; build a small harness of our own that calls the real grader; keep reading traces by eye.
+- **Choice:** our own small harness, for the grader first. It grades a fixed set of answers that were built to have known labels and reviewed by a person, and it compares two runs on quality, cost and speed, saying whether a difference is more than noise.
+- **Why:** the grader is the call that decides a verdict. The numbers we care about, a criterion wrongly marked met and the same result when grading twice, are specific to us and easy to compute ourselves. Calling the real grader means we measure what ships. Trade-off: the answers are clear-cut on purpose so their labels aren't a matter of opinion, which makes the set better at catching a grader that got worse than at ranking two good ones.
+- **Agent's role:** I set the scope to the grader and decided the agent writes the labelled answers and I review them. The agent built the harness, drafted the questions with our own generator and wrote the answers. I approved the answers before any scoring run, and the paid runs after a small pilot showed what they would cost.
+- **Commits:**
+- **Looking back:**
+
 ### D1. Title of the decision
 
 - **When:** day 1, 2, 3, 4 or 5
