@@ -40,7 +40,14 @@ A practical pyramid on plain pytest: test behaviour through public seams, not im
 - **Coverage is a floor, not a goal.** Keep it at 80% or higher, with branch coverage, but judge tests by the rules they pin down. Every bug fix adds a test that fails without the fix.
 
 ## AI-powered skill check
-TBD
+
+A Skill Check tests one increment (a skill at a level) of the user's path with questions from the Question Bank. Passing it records a Verification and marks the increment's steps done. The code is the `skill_checks/` slice.
+
+- **The LLM judges, the code decides.** The model only says whether an answer meets each Rubric Criterion, with a quote as evidence. Code checks that output and computes every score and verdict. Don't put a rule in the prompt if code can enforce it.
+- **The answer is untrusted.** It reaches the model as delimited data, and evidence must be found in the answer.
+- **An outage is not a grade.** When the LLM is unavailable the check waits and is graded later. It never fails a user.
+- **Questions are generated, then validated** by the `fill-question-bank` command before they are stored.
+- **Tests never call a real model.** Changes to prompts, models or grading checks are measured by the eval below.
 
 ### Eval methodology
 
