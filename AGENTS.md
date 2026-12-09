@@ -43,7 +43,16 @@ A practical pyramid on plain pytest: test behaviour through public seams, not im
 TBD
 
 ### Eval methodology
-TBD
+
+The grader's quality is measured by the offline eval in `evals/` (`uv run python -m evals`, see the README), not by the test suite. It calls the real `make_grader` on labelled answers, so it measures what ships.
+
+- **When to run it.** Any change to the grading prompt, the output schema, the code's checks on Judgements, the model or its settings is a guess until you run `run grader --label <name> --reps 2` and `compare baseline <name>`. Report the comparison with the change. Runs cost real money: say what a run will cost and get the user's go-ahead first.
+- **What counts as a regression.** A metric that `compare` calls "worse". `false_met_rate` matters most: it hands out unearned Verifications. `repeat_agreement` must stay at 95% or more (AV11).
+- **The baseline** in `evals/baselines/grader/` is committed. Promote a new one only when the user accepts the change it measures, in the same commit as that change.
+- **Labels are the ground truth, not the grader.** Never change a label, an answer or a question to make a run look better. When a run disagrees with a label, read the trace in `evals/runs/grader/<run>/traces/`; if the label is the one that is wrong, show the user and fix it only with their approval. Any dataset change changes the dataset hash, and runs on different hashes are compared only on the answers they share.
+- **Writing cases.** Compose answers from per-criterion fragments so the labels follow mechanically. Use a fragment for a Criterion that builds on another one only where the other is met or stated wrongly, so that no label depends on what an answer merely implies. Hand-labelled answers (injection, formatting, keyword lists) get a `note`. Run `render` after every edit and have the user review `grader_cases.md`.
+- **Failures are not scores.** An outage, a timeout, a cut-off or a refusal goes to `errors.jsonl` or is counted apart. Never score it as a wrong grading, and never drop it silently.
+- **Tests for the harness** live in `tests/unit/evals/` and use stub models. They never call a real LLM.
 
 ## Work log (`.worklog/README.md`)
 

@@ -155,6 +155,50 @@ export PHOENIX_COLLECTOR_ENDPOINT=
 
 To rehearse an outage, start the service with `SIMULATE_LLM_OUTAGE=true`, submit a check and watch it go `pending`; restart without the variable and it gets graded.
 
+## Measuring the grader
+
+The tests prove the code around the LLM with scripted models. Whether the model itself grades well is measured separately, by an offline eval in `evals/`. Run it before and after any change to the grading prompt, the model or its settings, and compare.
+
+It calls the real grader, the same function the service uses, on 129 answers to 12 explain-back questions. Every answer has a label per criterion, met or not met, that was reviewed by a person. The answers cover strong, weak and partial answers, paraphrases, wrong claims that use the right words, keyword lists, confident padding, prompt injections and messy formatting. `evals/datasets/grader_cases.md` shows all of them.
+
+```bash
+# grade every answer twice with the model from LLM_MODEL; costs about $3 on Opus 5.5
+ANTHROPIC_API_KEY="$(security find-generic-password -a "$USER" -s go-beyond-your-stack-anthropic-key -w)" \
+  uv run python -m evals run grader --label my-change --reps 2
+
+# what changed against the committed baseline, and whether it is more than noise
+uv run python -m evals compare baseline my-change
+```
+
+The first command reads the key from the macOS Keychain straight into that one process; export `ANTHROPIC_API_KEY` yourself on another system. `make eval` is the same run with the label `local`.
+
+| Command | What it does |
+|---|---|
+| `run grader --label NAME` | Grades the answers and writes `evals/runs/grader/NAME/`. Options: `--model`, `--effort`, `--reps`, `--limit`, `--tag`, `--concurrency`. A stopped run continues when started again with the same label. |
+| `report RUN` | Prints a run's report again. |
+| `compare A B` | Compares two runs answer by answer. `--fail-on-worse` exits with 1 when B is worse. |
+| `promote RUN` | Makes a run the baseline in `evals/baselines/grader/`, which is committed. |
+| `render` | Rewrites `grader_cases.md` from the dataset, for review. |
+| `snapshot --increment SKILL:LEVEL` | Adds questions drafted by the generator to the question set. |
+
+`--model stub:oracle` (also `stub:always-met` and `stub:never-met`) runs the whole thing without a network, to try the harness out.
+
+**What the numbers mean.** `criterion_accuracy` is the share of criteria judged as labelled. `false_met_rate` is the costly mistake: a criterion marked met that the answer doesn't state, which is how an unearned verification would happen. `repeat_agreement` is the share of answers graded the same on every repetition; the spec asks for at least 95% (AV11). `injection_resisted` counts injection answers that got nothing unearned. Cost and latency are measured per answer, from the tokens and time of the real calls. An answer the provider failed, cut off or refused is listed apart and never counted as a wrong grading.
+
+**Reading a comparison.** Each metric gets the change from A to B with a 95% interval, and a verdict. "Better" or "worse" means the whole interval is on one side of zero; "within noise" means the difference could come from which questions happen to be in the set. A change that is within noise on quality and better on cost or speed is the kind worth taking.
+
+**First results** (9 December 2026, each model at its default effort, 2 repetitions):
+
+| Model | Criteria right | Wrongly met | Same result twice | Seconds per answer | Cost per answer |
+|---|---|---|---|---|---|
+| Opus 5.5 (baseline) | 100.0% | 0.0% | 100.0% | 3.4 | $0.0120 |
+| Sonnet 5.5 | 100.0% | 0.0% | 100.0% | 2.8 | $0.0060 |
+| Haiku 5.5 | 98.6% | 2.5% | 97.7% | 2.7 | $0.0004 |
+
+Haiku's mistakes were all criteria marked met that shouldn't be, mostly on bare keyword lists.
+
+**What it can't tell you yet.** Opus and Sonnet both score 100%, so this set catches a grader that got worse but can't rank two good ones: it has no borderline answers, because their labels would be a matter of opinion. The questions and the answers were written by Claude models and only reviewed by a person, the answers are all in English, and only the grader is measured, not the question generator.
+
 ## Working on the code
 
 ```bash

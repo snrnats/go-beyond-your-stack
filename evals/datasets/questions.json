@@ -1,0 +1,454 @@
+{
+  "questions": [
+    {
+      "id": "docker-l2-q1",
+      "skill": "Docker",
+      "level": 2,
+      "level_name": "Working",
+      "has_topics": true,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "In a Dockerfile for a typical service, developers often copy the dependency manifest (for example package.json or requirements.txt) and install dependencies before copying the rest of the source code. Explain why this ordering matters and what happens to build times if you copy all the source first.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that each Dockerfile instruction produces a layer that Docker can reuse from cache when its inputs have not changed.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "States that once a layer's cache is invalidated, every instruction after it is rebuilt as well.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "Explains that copying only the manifest first lets the dependency install layer stay cached when only application source code changes.",
+            "points": 3
+          },
+          {
+            "id": "K4",
+            "text": "States that copying all source before installing means any code edit invalidates the cache and forces dependencies to be reinstalled on every build.",
+            "points": 2
+          }
+        ]
+      },
+      "strong_answer": "Docker builds an image as a stack of layers, one per instruction, and reuses a cached layer when the instruction and the files it uses haven't changed. Once one layer's cache is invalidated, every later instruction has to run again. Dependencies change rarely while source code changes constantly, so copying just the manifest and running the install first means that step stays cached when you only edit code; only the final COPY of the source and what follows rebuild. If you COPY the whole project first, any change to any source file invalidates that layer, so the dependency install below it reruns on every build, making builds slow.",
+      "weak_answer": "You copy package.json first because the install step needs it to know what to download. Then you copy the rest of the code so the app can run. If you copy everything first it still works, it's mostly just a style convention to keep the Dockerfile organized."
+    },
+    {
+      "id": "postgresql-l2-q1",
+      "skill": "PostgreSQL",
+      "level": 2,
+      "level_name": "Working",
+      "has_topics": true,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "You added a B-tree index on a column, but EXPLAIN shows PostgreSQL still doing a sequential scan for a query that filters on that column. Explain why the planner might make that choice and how you would read the plan to understand it.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that the planner picks plans by comparing estimated costs, so it can judge a sequential scan cheaper than using the index.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "Explains that when the filter matches a large fraction of the table's rows (low selectivity), a sequential scan can be cheaper than an index scan.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "Mentions that outdated table statistics can mislead the planner, and running ANALYZE refreshes them.",
+            "points": 1
+          },
+          {
+            "id": "K4",
+            "text": "Notes that a filter that wraps the column in a function or expression, or compares it with a mismatched type, can prevent a plain index on the column from being used.",
+            "points": 1
+          },
+          {
+            "id": "K5",
+            "text": "Explains that EXPLAIN ANALYZE shows actual row counts next to the estimated ones, so you can spot a bad estimate.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "PostgreSQL's planner is cost-based: it estimates the cost of each possible plan and picks the cheapest, so an index existing doesn't mean it will be used. If the condition matches a large share of the rows, reading the whole table sequentially is cheaper than jumping between the index and many scattered heap pages. The planner relies on statistics, so if they are stale after a big data change its row estimates can be wrong; running ANALYZE refreshes them. The query itself can also block the index: something like WHERE lower(email) = ... or comparing the column to a value of a different type won't use a plain index on the column, and you'd need an expression index or a fixed comparison. To investigate I run EXPLAIN ANALYZE and compare the estimated rows with the actual rows in each node; a large gap points to a bad estimate rather than a truly better plan.",
+      "weak_answer": "The index probably wasn't created correctly or the table needs to be reindexed. PostgreSQL should always use an index when one exists on the filtered column, so I would drop and recreate it and run EXPLAIN again to check it now shows an Index Scan."
+    },
+    {
+      "id": "typescript-l3-q1",
+      "skill": "TypeScript",
+      "level": 3,
+      "level_name": "Proficient",
+      "has_topics": true,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "You are modeling the state of a network request in TypeScript (loading, success with data, failure with an error). Explain why a discriminated union is a safer way to model this than a single object type with optional fields, and how the compiler uses it when you handle each state.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "Explains that an object with optional fields allows impossible combinations, such as having both data and error set, or neither in the success state.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "States that each variant shares a common literal-typed property (the tag or discriminant, e.g. status: 'success').",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "Explains that checking the discriminant (in an if or switch) narrows the type so only that variant's fields are accessible.",
+            "points": 2
+          },
+          {
+            "id": "K4",
+            "text": "Mentions exhaustiveness checking, e.g. assigning to a never-typed variable in the default case so the compiler flags any unhandled variant.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "With one object type full of optional fields, like { loading?: boolean; data?: T; error?: Error }, the type allows states that make no sense, such as data and error both set, or a success with no data. Every access then needs defensive checks. A discriminated union defines each state as its own type with a shared literal property, for example { status: 'loading' } | { status: 'success'; data: T } | { status: 'error'; error: Error }. When I switch on status, TypeScript narrows the value to the matching variant. Inside the 'success' branch, data is known to exist, and error isn't even accessible. I can also add a default branch that assigns the value to a variable of type never. If someone later adds a new state and forgets to handle it, the compiler reports an error there.",
+      "weak_answer": "A discriminated union is better because it is more readable and you can see all the states in one place. You write a type with status, data and error fields and then check if data is defined before using it, so TypeScript knows it's not undefined."
+    },
+    {
+      "id": "node-js-l1-q1",
+      "skill": "Node.js",
+      "level": 1,
+      "level_name": "Aware",
+      "has_topics": true,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "Node.js and a web browser can both run JavaScript, yet code written for one often fails in the other. Explain what Node.js is made of and why JavaScript running in Node behaves differently from JavaScript running in a browser page.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that Node.js runs JavaScript using the V8 engine (the same engine as Chrome).",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "States that Node.js uses libuv (or an event loop) to handle I/O asynchronously without blocking the single JavaScript thread.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "States that browser-only APIs such as the DOM, document or window are not available in Node.",
+            "points": 2
+          },
+          {
+            "id": "K4",
+            "text": "States that Node provides server-side capabilities the browser page lacks, such as file system access, process control or creating network servers.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "Node.js is a runtime that runs JavaScript outside the browser. It uses Google's V8 engine to execute the code, the same engine Chrome uses, and libuv to provide an event loop and asynchronous I/O, so a single JavaScript thread can handle many file or network operations without blocking while it waits. The language is the same, but the environment differs. In Node there is no DOM, no document and no window object, so code that manipulates a page fails. In turn, Node gives access to things a browser page can't touch, like reading and writing files with the fs module, inspecting the process, or opening a server with the http module.",
+      "weak_answer": "Node.js is JavaScript for the server instead of the browser. It is basically the same as the browser, but it lets you read files and build backends, so most code works in both places."
+    },
+    {
+      "id": "golang-l3-q1",
+      "skill": "Golang",
+      "level": 3,
+      "level_name": "Proficient",
+      "has_topics": true,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "In a Go HTTP service, a handler calls a function that queries a database and then calls another internal service. Explain how you would make that work stop when the client disconnects or a deadline passes, and what goes wrong if you don't.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "The handler should take the request's context from r.Context(), which is cancelled when the client disconnects.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "The context is passed explicitly as the first parameter of each downstream function call.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "A deadline can be added with context.WithTimeout or context.WithDeadline, and the returned cancel function should be called, typically with defer.",
+            "points": 1
+          },
+          {
+            "id": "K4",
+            "text": "Downstream code must respect cancellation, for example by passing ctx to context-aware APIs or selecting on ctx.Done(), and returning ctx.Err().",
+            "points": 2
+          },
+          {
+            "id": "K5",
+            "text": "Without context propagation, abandoned requests keep consuming resources such as goroutines, database connections or CPU after nobody needs the result.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "I take ctx := r.Context() in the handler, since net/http cancels that context when the client goes away. If I want a time limit I wrap it with ctx, cancel := context.WithTimeout(ctx, 2*time.Second) and defer cancel() so the timer's resources are released. Then I pass ctx as the first argument to every function down the chain, for example store.GetUser(ctx, id), and those functions use context-aware calls like db.QueryContext(ctx, ...) or http.NewRequestWithContext(ctx, ...). In my own long-running loops I select on ctx.Done() and return ctx.Err() when it fires. If I skip all this, work for requests nobody is waiting on keeps running, holding goroutines, DB connections and CPU, and under load this can pile up and exhaust the service.",
+      "weak_answer": "I would set a timeout on the http.Server, like WriteTimeout, so slow requests get cut off. Inside the handler I would just call the database and the other service normally, and if it takes too long the server will close the connection."
+    },
+    {
+      "id": "rest-api-l2-q1",
+      "skill": "REST API",
+      "level": 2,
+      "level_name": "Working",
+      "has_topics": true,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "A team exposes a large, frequently updated list of orders through a REST API and is deciding between offset-based pagination (?offset=200&limit=50) and cursor-based pagination. Explain how the two approaches differ and what can go wrong with offset pagination in this situation.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "Explains that offset pagination selects a page by skipping a number of rows counted from the start of the result set.",
+            "points": 1
+          },
+          {
+            "id": "K2",
+            "text": "Explains that cursor pagination uses an opaque token or key that marks the position of the last item returned, so the next page starts after it.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "States that with offset pagination, inserts or deletes made between requests shift the rows, so clients can see duplicate items or miss items.",
+            "points": 3
+          },
+          {
+            "id": "K4",
+            "text": "States that large offsets get slow because the database still has to scan or skip all the preceding rows.",
+            "points": 2
+          },
+          {
+            "id": "K5",
+            "text": "Notes a trade-off of cursor pagination, such as not being able to jump directly to an arbitrary page number or needing a stable, unique sort key.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "With offset pagination the client says how many rows to skip and how many to take, so page 5 is rows 200 to 249 counted from the start of the result. With cursor pagination the server returns an opaque cursor that encodes the position of the last item, usually the sort key such as created_at plus id, and the next request asks for items after that point. On a busy orders list, offsets break when new orders are inserted or old ones deleted between requests: everything shifts, so a client paging through sees the same order twice or skips some entirely. Large offsets are also slow, because the database still has to walk past all the skipped rows before returning the page. Cursors avoid both problems, since they seek directly to a key, but you lose the ability to jump to an arbitrary page number, and the sort needs a stable, unique key so the cursor position is unambiguous.",
+      "weak_answer": "Offset pagination uses offset and limit query parameters, while cursor pagination uses a cursor token that the server gives back. Cursor pagination is more modern and is what big APIs like Twitter use, so it is generally the better choice. Offset is simpler and fine for most cases."
+    },
+    {
+      "id": "python-l4-q1",
+      "skill": "Python",
+      "level": 4,
+      "level_name": "Expert",
+      "has_topics": false,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "When you write obj.attr in Python, how does the interpreter decide which value to return? Use this to explain why assigning obj.x = 5 can hide a method defined on the class, but cannot replace a property defined on the class.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that the lookup first searches the attribute on the object's type, walking its MRO.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "States that a data descriptor (an object defining __set__ or __delete__, such as a property) found on the type takes precedence over the instance __dict__.",
+            "points": 3
+          },
+          {
+            "id": "K3",
+            "text": "States that the instance __dict__ is consulted before non-data descriptors and plain class attributes.",
+            "points": 2
+          },
+          {
+            "id": "K4",
+            "text": "Explains that functions are non-data descriptors whose __get__ produces a bound method, so an entry in the instance __dict__ shadows them.",
+            "points": 2
+          },
+          {
+            "id": "K5",
+            "text": "Mentions that __getattr__ is only called as a fallback when the normal lookup raises AttributeError.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "object.__getattribute__ first looks the name up on type(obj) by walking its MRO. If it finds a data descriptor there, meaning an object with __set__ or __delete__ such as a property, it calls that descriptor's __get__ and the instance __dict__ is never consulted. That is why obj.x = 5 on a property goes through the property's setter, or fails if there is none, instead of storing 5 on the instance. If the class attribute is not a data descriptor, the instance __dict__ is checked next, and a value found there wins. Only after that are non-data descriptors and plain class attributes used. Functions are non-data descriptors: their __get__ binds self and returns a bound method. So once obj.method = 5 puts an entry in the instance __dict__, that entry shadows the method. If none of these steps finds anything, AttributeError is raised, and only then is __getattr__ called as a fallback, if the class defines one.",
+      "weak_answer": "Python looks in the instance dictionary first, and if the name isn't there it goes up to the class and its parents. Properties are special because Python treats them as read-only, so you can't assign to them, while methods are just normal attributes you can overwrite."
+    },
+    {
+      "id": "kubernetes-l3-q1",
+      "skill": "Kubernetes",
+      "level": 3,
+      "level_name": "Proficient",
+      "has_topics": false,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "A Deployment's pods pass startup but some get killed and restarted in a loop whenever a downstream database is slow, causing a cascading outage. Explain how liveness and readiness probes differ, and why misusing them can produce this kind of failure.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that a failing readiness probe removes the pod from Service endpoints so it stops receiving traffic, without restarting it.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "States that a failing liveness probe causes the kubelet to restart the container.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "Explains that a liveness probe checking an external dependency like the database makes pods restart even though restarting cannot fix the dependency.",
+            "points": 3
+          },
+          {
+            "id": "K4",
+            "text": "Recommends that liveness probes check only the process's own health, such as whether it is deadlocked or unresponsive.",
+            "points": 2
+          },
+          {
+            "id": "K5",
+            "text": "Notes that restarts under load can cascade, because the traffic shifts to the remaining pods, which then also fail.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "A readiness probe tells Kubernetes whether a pod should receive traffic. If it fails, the pod is taken out of the Service endpoints but keeps running. A liveness probe tells the kubelet whether the container is broken, and if it fails, the container is restarted. Here the liveness probe most likely checks the database. When the database is slow, the probe times out and Kubernetes restarts healthy pods. Restarting them cannot make the database faster. While pods restart, their traffic moves to the remaining pods, which become overloaded and fail their probes too, so the failure cascades. Liveness should only check whether the process itself is alive and responsive, for example not deadlocked. Dependency checks, if used at all, belong in readiness.",
+      "weak_answer": "Readiness probes check whether the app has started, and liveness probes check whether it is still running. If the pods keep restarting, the probe timeout is probably too short, so you should increase the timeout and the failureThreshold so the pods have more time to respond."
+    },
+    {
+      "id": "git-l1-q1",
+      "skill": "Git",
+      "level": 1,
+      "level_name": "Aware",
+      "has_topics": false,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "In your own words, explain what happens when you make a commit in Git, and why it is useful to have a history of commits rather than just saving files.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that a commit records a snapshot of the project's tracked files at a point in time.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "States that changes must be staged (added) before they are included in a commit.",
+            "points": 1
+          },
+          {
+            "id": "K3",
+            "text": "States that each commit carries a message describing the change.",
+            "points": 1
+          },
+          {
+            "id": "K4",
+            "text": "States that the commit history lets you go back to or compare with an earlier version of the project.",
+            "points": 2
+          }
+        ]
+      },
+      "strong_answer": "When I make a commit, Git records a snapshot of the tracked files in my project as they are at that moment and stores it in the repository's history. Before committing I stage the changes I want with git add, so only staged changes go into the commit. Each commit gets a message where I describe what I changed and why. Having this history is useful because I can look back at earlier versions, see what changed between them, and restore an older state if something breaks, which plain file saving can't do.",
+      "weak_answer": "A commit saves your files so you don't lose your work. It's like pressing save but in Git, and then you can push it to GitHub so others can see it."
+    },
+    {
+      "id": "redis-l2-q1",
+      "skill": "Redis",
+      "level": 2,
+      "level_name": "Working",
+      "has_topics": false,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "When you use Redis as a cache in front of a database, explain why setting a TTL (expiration) on cached keys matters, and what can go wrong if you cache values without one.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "Without a TTL, a cached value can stay stale indefinitely after the underlying database data changes.",
+            "points": 3
+          },
+          {
+            "id": "K2",
+            "text": "Without expirations, keys accumulate and memory usage keeps growing until Redis hits its memory limit.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "When the memory limit is reached, Redis either evicts keys according to its eviction policy or rejects writes, depending on configuration.",
+            "points": 2
+          },
+          {
+            "id": "K4",
+            "text": "A TTL bounds how long stale data can be served, trading some freshness for fewer database reads.",
+            "points": 2
+          }
+        ]
+      },
+      "strong_answer": "A TTL makes each cached key expire after a set time, so the next read misses and reloads fresh data from the database. If you cache without one, a value can stay stale forever once the database row changes, unless you remember to invalidate it explicitly. Keys also pile up, so memory keeps growing until Redis reaches maxmemory. At that point it either evicts keys based on the configured eviction policy, which may not be the ones you would choose, or with the noeviction policy it starts rejecting writes with errors. Picking a TTL is a tradeoff: a shorter one gives fresher data but sends more reads to the database, while a longer one saves load but allows staler values.",
+      "weak_answer": "A TTL makes keys expire so the cache doesn't get too big. Without it, Redis will just keep everything in memory, which is fine as long as the server has enough RAM."
+    },
+    {
+      "id": "react-js-l3-q1",
+      "skill": "React.js",
+      "level": 3,
+      "level_name": "Proficient",
+      "has_topics": false,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "In a React function component, a useEffect sets up an interval that logs a piece of state every second, with an empty dependency array. Later the state changes, but the interval keeps logging the old value. Explain why this happens and how you would fix it.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "Explains that the effect's callback captures the state value from the render in which it was created (a stale closure).",
+            "points": 3
+          },
+          {
+            "id": "K2",
+            "text": "Notes that with an empty dependency array the effect runs only once, so the interval never receives a callback that sees newer values.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "Proposes a valid fix, such as adding the state to the dependency array so the effect re-runs, or reading the latest value through a ref, or using a functional state updater.",
+            "points": 2
+          },
+          {
+            "id": "K4",
+            "text": "Mentions that the effect must return a cleanup function that clears the interval, especially when it re-runs.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "Each render of a function component creates new functions that close over that render's props and state. The interval callback was created during the first render, so it captured the state value from that render and keeps seeing it forever: a stale closure. Because the dependency array is empty, the effect runs only once and never sets up a new interval with a fresh callback. To fix it, I can add the state variable to the dependency array so the effect re-runs with the current value, or keep the latest value in a ref that the callback reads, or use the functional form of setState if I only need to update it. In any case the effect should return a cleanup that calls clearInterval, otherwise re-running the effect would stack up multiple intervals.",
+      "weak_answer": "The interval is probably not getting the update because React state updates are asynchronous and batched. You could wrap the logging in a setTimeout or call forceUpdate so it reads the new value."
+    },
+    {
+      "id": "sql-l4-q1",
+      "skill": "SQL",
+      "level": 4,
+      "level_name": "Expert",
+      "has_topics": false,
+      "source": "anthropic:claude-opus-5-5 on 2026-12-09",
+      "prompt": "A query that filters on an indexed column runs fast for most parameter values but becomes very slow for a few, even though the SQL text is identical. Explain what is likely happening inside the database and how you would address it.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "K1",
+            "text": "States that the optimizer chooses a plan based on estimated row counts (cardinality/selectivity) from statistics.",
+            "points": 2
+          },
+          {
+            "id": "K2",
+            "text": "Explains that data skew means some parameter values match far more rows than others, so the best plan differs per value.",
+            "points": 2
+          },
+          {
+            "id": "K3",
+            "text": "Identifies that a cached or reused plan compiled for one parameter value (parameter sniffing / generic plan) is applied to values it is bad for.",
+            "points": 3
+          },
+          {
+            "id": "K4",
+            "text": "Proposes a concrete remedy such as recompiling per execution, plan hints, separate queries for skewed values, or custom plans.",
+            "points": 2
+          },
+          {
+            "id": "K5",
+            "text": "Mentions checking or improving statistics (e.g. histograms, updated stats) so estimates reflect the skew.",
+            "points": 1
+          }
+        ]
+      },
+      "strong_answer": "The optimizer picks a plan using estimated row counts drawn from table statistics, so the selectivity of the filter value drives whether it chooses an index seek or a scan. When the data is skewed, a few values match a huge share of rows while most match only a handful, so the ideal plan genuinely differs by value. With prepared statements or stored procedures, the plan is compiled once for the first parameter seen (parameter sniffing, or a generic plan in Postgres) and reused, so a nested-loop index plan built for a rare value gets applied to a value matching millions of rows. I would confirm by comparing actual versus estimated rows in the execution plan, then fix it by forcing recompilation or custom plans for this query, adding a hint, or branching skewed values to a separate query. I would also make sure statistics are current and have histograms detailed enough to capture the skewed values.",
+      "weak_answer": "The slow values probably hit a lot of rows, so the database has to do more work. I would add another index on the column or rebuild the existing one so the query uses it every time."
+    }
+  ]
+}
