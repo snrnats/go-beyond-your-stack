@@ -49,6 +49,11 @@ class _FileModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, frozen=True)
 
 
+class _Level(_FileModel):
+    name: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+
+
 class _Node(_FileModel):
     id: int
     name: str = Field(min_length=1)
@@ -98,7 +103,7 @@ class _Topic(_FileModel):
 
 class _GraphFile(_FileModel):
     version: str = Field(min_length=1)
-    levels: dict[int, str]
+    levels: dict[int, _Level]
     nodes: tuple[_Node, ...]
     prerequisites: tuple[_Prerequisite, ...] = ()
     transfers: tuple[_Transfer, ...] = ()
@@ -221,7 +226,10 @@ def _location(loc: tuple[int | str, ...]) -> str:
 def _to_graph(graph_file: _GraphFile) -> SkillGraph:
     return SkillGraph(
         version=graph_file.version,
-        levels=tuple(Level(level, name) for level, name in sorted(graph_file.levels.items())),
+        levels=tuple(
+            Level(number, level.name, level.description)
+            for number, level in sorted(graph_file.levels.items())
+        ),
         skills=tuple(Skill(node.id, node.name) for node in graph_file.nodes),
         prerequisites=tuple(
             Prerequisite(p.skill, p.requires, p.min_level, p.reason)

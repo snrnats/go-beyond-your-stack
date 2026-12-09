@@ -7,6 +7,7 @@ from go_beyond_your_stack.skill_graph.graph import Strength
 class LevelView(CamelModel):
     level: int
     name: str
+    description: str
 
 
 class SkillView(CamelModel):

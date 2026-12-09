@@ -20,7 +20,7 @@ def topic(topic_id: str, skill: int, level: int, order: int) -> Topic:
 def graph() -> SkillGraph:
     return SkillGraph(
         version="v1",
-        levels=(Level(0, "None"), Level(1, "Aware"), Level(2, "Working")),
+        levels=(Level(0, "None", "-"), Level(1, "Basic", "-"), Level(2, "Intermediate", "-")),
         skills=(Skill(1, "JavaScript"), Skill(2, "TypeScript"), Skill(3, "Node.js")),
         prerequisites=(Prerequisite(2, 1, 2), Prerequisite(3, 1, 2), Prerequisite(3, 2, 1)),
         transfers=(Transfer(1, 2, "strong", "Same runtime"), Transfer(3, 2, "partial", "Shared")),
@@ -55,8 +55,8 @@ def test_goal_template_by_id(graph):
     assert graph.goal_template("missing") is None
 
 
-def test_level_name(graph):
-    assert graph.level_name(2) == "Working"
+def test_level_is_found_by_its_number(graph):
+    assert graph.level(2) == Level(2, "Intermediate", "-")
 
 
 def test_topic_by_id(graph):

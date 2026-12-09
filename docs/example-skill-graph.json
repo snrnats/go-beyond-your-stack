@@ -1,11 +1,26 @@
 {
-  "version": "example-2",
+  "version": "example-3",
   "levels": {
-    "0": "None",
-    "1": "Aware",
-    "2": "Working",
-    "3": "Proficient",
-    "4": "Expert"
+    "0": {
+      "name": "None",
+      "description": "You haven't used this skill yet."
+    },
+    "1": {
+      "name": "Basic",
+      "description": "You know the basics with this skill but may need help to complete tasks."
+    },
+    "2": {
+      "name": "Intermediate",
+      "description": "You can handle regular tasks using this skill, and execute them efficiently without help."
+    },
+    "3": {
+      "name": "Advanced",
+      "description": "You have specialized knowledge, and can handle complex tasks using this skill without help."
+    },
+    "4": {
+      "name": "Expert",
+      "description": "You can solve new and unique problems that others can't, and guide others using this skill."
+    }
   },
   "nodes": [
     {

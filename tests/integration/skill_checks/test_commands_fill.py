@@ -271,7 +271,8 @@ async def test_the_generators_get_the_increment_and_the_prompts_it_already_has_b
     )
 
     ((request, mc_count),) = mc_asked
-    assert (request.skill, request.level, request.level_name) == ("Skill", 1, "Aware")
+    assert (request.skill, request.level, request.level_name) == ("Skill", 1, "Basic")
+    assert request.level_description == "Knows the basics."
     assert [(topic.title, topic.summary) for topic in request.topics] == [
         ("First", "Where it starts"),
         ("Second", None),

@@ -14,7 +14,7 @@ def question(question_id: str = "docker-l2-q1", criteria: int = 3) -> Question:
         id=question_id,
         skill="Docker",
         level=2,
-        level_name="Working",
+        level_name="Intermediate",
         has_topics=True,
         source="a test",
         prompt="Why does the order of instructions in a Dockerfile matter?",

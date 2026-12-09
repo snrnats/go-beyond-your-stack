@@ -10,7 +10,7 @@ import sys
 from collections import defaultdict
 
 DEFAULT_PATH = "docs/example-skill-graph.json"
-LEVELS = {0: "None", 1: "Aware", 2: "Working", 3: "Proficient", 4: "Expert"}
+LEVELS = {0: "None", 1: "Basic", 2: "Intermediate", 3: "Advanced", 4: "Expert"}
 GOAL_KINDS = {"role", "project", "stack"}
 STRENGTHS = {"partial", "strong"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -33,8 +33,13 @@ def main(path):
         err("version: must be a non-empty string")
 
     levels = {int(k): v for k, v in (g.get("levels") or {}).items()}
-    if levels != LEVELS:
-        err(f"levels: must be exactly {LEVELS}")
+    names = {k: v.get("name") if isinstance(v, dict) else v for k, v in levels.items()}
+    if names != LEVELS:
+        err(f"levels: must name exactly {LEVELS}")
+    for k, v in sorted(levels.items()):
+        description = v.get("description") if isinstance(v, dict) else None
+        if not isinstance(description, str) or not description.strip():
+            err(f"levels[{k}]: must be {{name, description}} with a non-empty description")
 
     # nodes
     ids, names = set(), {}

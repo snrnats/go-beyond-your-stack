@@ -13,7 +13,7 @@ The curated, versioned catalogue of every **Skill**, the **Prerequisite** and **
 _Avoid_: Skill tree, taxonomy, ontology
 
 **Level**:
-How well a developer knows a **Skill**, on an ordinal scale: 0 None, 1 Aware, 2 Working, 3 Proficient, 4 Expert.
+How well a developer knows a **Skill**, on an ordinal scale: 0 None, 1 Basic, 2 Intermediate, 3 Advanced, 4 Expert. Each level has a short description of what a developer at that level can do; the **Skill Graph** holds the text.
 _Avoid_: Proficiency, rating, score
 
 **Prerequisite**:

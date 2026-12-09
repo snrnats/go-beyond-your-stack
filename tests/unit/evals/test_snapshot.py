@@ -20,8 +20,9 @@ def test_an_increment_is_asked_for_as_a_fill_of_an_empty_bank_asks(skill_graph):
     assert (with_topics.skill, with_topics.level, with_topics.level_name) == (
         "TypeScript",
         1,
-        "Aware",
+        "Basic",
     )
+    assert with_topics.level_description == "Knows the basics."
     assert len(with_topics.topics) == 2
     assert without.topics == ()
     assert with_topics.banked_prompts == ()

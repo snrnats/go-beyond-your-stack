@@ -2,10 +2,12 @@
 drafts a generator writes of them, and a Skill Graph file whose skills no other test has."""
 
 from collections.abc import Sequence
+from copy import deepcopy
 from datetime import UTC, datetime
 from uuid import uuid4
 
 from go_beyond_your_stack.skill_checks.models import QuestionRow
+from tests.skill_graph_levels import LEVELS
 
 CREATED_AT = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)
 # The text of the correct option of a `multiple_choice_draft`, wherever a shuffle puts it.
@@ -26,7 +28,7 @@ def check_graph_data() -> dict:
     other = skill + 1
     return {
         "version": "check-1",
-        "levels": {"0": "None", "1": "Aware", "2": "Working", "3": "Proficient", "4": "Expert"},
+        "levels": deepcopy(LEVELS),
         "nodes": [{"id": skill, "name": "Skill"}, {"id": other, "name": "Other skill"}],
         "goalTemplates": [
             {

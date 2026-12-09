@@ -18,7 +18,9 @@ from go_beyond_your_stack.skill_graph.graph import (
     Transfer,
 )
 
-LEVELS = tuple(Level(n, name) for n, name in enumerate(["None", "Aware", "Working", "Pro", "Exp"]))
+LEVELS = tuple(
+    Level(n, name, f"{name} level") for n, name in enumerate(["None", "Bas", "Int", "Adv", "Exp"])
+)
 AT = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)
 
 
