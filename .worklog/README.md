@@ -37,116 +37,85 @@ The first command should list the commits for that decision. The second should s
 |---|---|
 | Stack you built in | Python |
 | Interface (API, CLI, UI, other) | API |
-| Coding agent(s) and model(s) | Claude Code Opus 5.5 |
-| LLM used in the agent feature | |
+| Coding agent(s) and model(s) | Claude Code with Claude Opus 5.5 and Claude Fable 5.2 |
+| LLM used in the agent feature | Claude Opus 5.5 at medium effort. The model is a setting, so it can be swapped without a code change. |
 | Extensions built, if any | |
 
 ## Decisions
 
-Copy the block below once per decision.
+One entry per decision, in the order I made them.
 
-### D1. Skills have no hierarchy: only prerequisite and transfer edges
+### D1. Define the shape of the skill graph
 
 - **When:** day 2
 - **Area:** data
-- **Context:** the source skill list (`docs/simplified-proxify-skills.json`) has a `parent_id` on every skill. We had to decide whether the skill graph keeps it.
-- **Options considered:** keep `parent_id` as a hierarchy; turn it into prerequisite edges; keep it only as a display category; drop it.
-- **Choice:** drop it. A skill relates to other skills in only two ways: a *prerequisite* (needs skill X at level N or higher) and a *transfer* (knowing X makes Y cheaper to learn, partial or strong).
-- **Why:** `parent_id` mixes several meanings: "built on" (Next.js → Node.js), "category" (Bootstrap → CSS, Jira → Project Management) and "tool for" (Jest → JavaScript). Gap analysis, path order and "what to skip" all come from prerequisites and transfers, so nothing needs the hierarchy, and keeping it invites guessing levels from it. Trade-off: no ready-made grouping for browsing skills. If we need that, we add a presentation-only category tag that the logic never reads.
-- **Agent's role:** I asked the agent to build an example graph from the source list. It kept `parent_id` as `categoryId` and pointed out that the field mixes meanings. I then asked whether we need it at all, agreed with its recommendation to drop it, and had it remove the field from `docs/example-skill-graph.json`.
-- **Commits:** 232e7569567f09f81a613aedfbf26181b40debe4
+- **Context:** Every skill in the source list (`docs/simplified-proxify-skills.json`) comes with a `parent_id`. I had to decide whether the skill graph should keep it.
+- **Options considered:** Keep `parent_id` as a hierarchy, turn it into prerequisite edges, keep it only as a display category, or drop it.
+- **Choice:** Drop it. Skills now relate to each other in just two ways. A *prerequisite* means you need skill X at level N or higher first. A *transfer* means that knowing X makes Y cheaper to learn, either partly or strongly.
+- **Why:** `parent_id` means different things for different skills: "built on" (Next.js → Node.js), "category" (Bootstrap → CSS, Jira → Project Management) and "tool for" (Jest → JavaScript). Gap analysis, path order and deciding what to skip all work from prerequisites and transfers, so nothing actually needs the hierarchy, and keeping it would invite guessing levels from it. The trade-off is that there is no ready-made grouping for browsing skills. If that is ever needed, a display-only category tag that the logic never reads would do the job.
+- **Agent's role:** I asked the agent to build an example graph from the source list. It kept `parent_id` as `categoryId` and pointed out that the field mixes several meanings. That made me ask whether the field was needed at all. The agent recommended dropping it, I agreed, and it removed the field from `docs/example-skill-graph.json`.
+- **Commits:** `0b8db9a`
 - **Looking back:**
 
-### D2. Refine the vague hackathon service description into a spec and glossary first, and choose an AI feature that provides real user value
+### D2. Write a spec and glossary before any code, and pick an AI feature with real value for users
 
 - **When:** day 3
 - **Area:** product design
-- **Context:** the hackathon description of the "Go Beyond Your Stack" service was vague. It also suggested "an agent that argues with you about the order of the steps" as an AI feature, but provided no details on how it should work.
-- **Options considered:** start coding and let the design emerge, or refine the requirements first. For the AI feature, either implement an agent that argues about the order of the steps or choose a different feature that delivers real value to users.
-- **Choice:** explored alternative AI feature ideas using /product-management:brainstorm (Claude plugin) and chose the Proof-of-Skill Checker. It's an optional, AI-generated and AI-graded assessment for a single Skill Increment. The code determines the verdict and validates the evidence. A passing result verifies the skill level and completes the remaining steps. The feature also continues to work when the LLM fails.
-Then, I refined the product spec through a structured interview (/grill-with-docs). The result was a single, stack-agnostic spec, docs/specs/core-capabilities.md, covering rules, edge cases, acceptance criteria, and a draft API, plus GLOSSARY.md.
-- **Why:** implementation is relatively easy with coding agents today. The hackathon service description was too vague to implement reliably. Refining the glossary and requirements was the best investment in building a service I could control, rather than letting a coding agent make product decisions for me.
-- **Agent's role:** the agent conducted the interview, proposed a default answer for each question, and wrote the spec and glossary. I chose the Proof-of-Skill Checker over the originally suggested feature and overrode many of the agent's default answers.
-- **Commits:** 458b219bf84fc14984356d8623b4ee197ecf8e1d
+- **Context:** The hackathon brief for the "Go Beyond Your Stack" service was vague. It suggested "an agent that argues with you about the order of the steps" as the AI feature, with no detail on how that should work.
+- **Options considered:** For the process, either start coding and let the design emerge, or pin down the requirements first. For the AI feature, either build the suggested agent that argues about step order, or find a feature that is more useful to users.
+- **Choice:** Requirements first, and a different AI feature. I explored alternative features with the `/product-management:brainstorm` Claude plugin and chose the Skill Check, called the Proof-of-Skill Checker at the time. It is an optional assessment for a single Skill Increment, generated and graded by AI. The code, not the model, decides the verdict and validates the evidence. Passing verifies the skill level and completes the remaining steps, and the feature keeps working when the LLM fails. I then refined the product spec through a structured interview (`/grill-with-docs`). The result was one stack-agnostic spec, `docs/specs/core-capabilities.md`, covering rules, edge cases, acceptance criteria and a draft API, plus `GLOSSARY.md`.
+- **Why:** With coding agents, implementation is the easy part. The brief was too vague to build from reliably, so a clear glossary and clear requirements were the best investment I could make. They keep the product decisions with me instead of leaving them to a coding agent.
+- **Agent's role:** The agent ran the interview, proposed a default answer to each question, and wrote the spec and glossary. I chose the Skill Check over the suggested feature and overrode many of the agent's defaults.
+- **Commits:** `18bfd29`
 - **Looking back:**
 
-### D3. Data storage
+### D3. Store the data in PostgreSQL, with `jsonb` for the document-shaped parts
 
 - **When:** day 4
 - **Area:** data, architecture
-- **Context:** the service needs to store users' skills, goals, learning paths and skill checks. Several writes must be all or nothing, for example recalculating a path or erasing a user.
-- **Options considered:** PostgreSQL, SQLite or MongoDB. I had the agent design the same data for both PostgreSQL and MongoDB to see which fits better and copes better with product changes.
-- **Choice:** PostgreSQL, using `jsonb` for the parts that are really documents, such as Rubrics and grading results. A learning path is stored as plain tables with a revision number, and writes for one user take a row lock so they never step on each other.
-- **Why:** this is an internal API that returns fine-grained data, and nothing in the spec needs the high volume where a document store would shine. Relational tables give more freedom as the product changes, while `jsonb` still covers the document-shaped data.
-- **Agent's role:** the agent listed the architecture components with options, then designed and compared both schemas. I made the decision.
-- **Commits:** 9b1061bc08649b843d6c680c6539da9e79e1362e
+- **Context:** The service stores users' skills, goals, learning paths and skill checks. Some writes have to be all or nothing, such as recalculating a path or erasing a user.
+- **Options considered:** PostgreSQL, SQLite or MongoDB. To see which fits better and which copes better with product changes, I had the agent design the same data for both PostgreSQL and MongoDB.
+- **Choice:** PostgreSQL, with `jsonb` for the parts that really are documents, such as Rubrics and grading results. A learning path lives in plain tables with a revision number. Writes for one user take a row lock, so they never step on each other.
+- **Why:** This is an internal API that returns fine-grained data, and nothing in the spec calls for the kind of volume where a document store shines. Relational tables leave more room to change as the product changes, and `jsonb` still covers the document-shaped data.
+- **Agent's role:** The agent listed the architecture components with the options for each, then designed and compared both schemas. I made the decision.
+- **Commits:** `c4b59c1`
 - **Looking back:**
 
 ### D4. API architecture: vertical slices, with business rules kept apart from the database
 
 - **When:** day 4
 - **Area:** architecture
-- **Context:** before writing real code, I wanted to settle how the service is organised. Coding agents will write most of it, so the layout has to be easy for a person to follow and hard for an agent to get wrong.
-- **Options considered:** I gave two agents the same first slice, "Skill profile", and a different architecture each. Both used vertical slices, one package per feature. Version A wrote each use case as one plain function: lock the user, load the data, run the business rules as pure functions, save, and return the response. It also modelled step states as an explicit state machine. Version B split each slice into commands and queries: a command saves and returns only an id, then a separate query builds the response.
-- **Choice:** A's design, plus B's file naming. Every slice has the same few files named by role (`router`, `commands`, `queries`, `models`, `schemas`), and the business rules live in modules named after glossary terms, like `gap.py` and `path.py`.
-- **Why:** both versions passed the same acceptance checks, so the choice came down to structure. With A's pure functions and state machine, agents get fast unit tests and can't make an illegal state change. That mattered in practice: B quietly brought an obsolete step back to "todo", which the spec doesn't allow. Building the response in the same transaction is also simpler and more correct than committing and reading again. Returning only an id was ceremony with no payoff. On the other hand, B's fixed file names made it much easier to guess where code lives. The trade-off is that A's functions do a bit more in one place.
-- **Agent's role:** I wrote the two architecture briefs. Claude ran two subagents in separate git worktrees without telling them they were being compared, then checked both, ran the same acceptance script against each, and compared them. I picked the hybrid from its recommendation and asked for the file-naming change.
-- **Commits:** 3435c2ac0dc3d2e4464db4b758096bc24fbc34ad
+- **Context:** Before writing real code, I wanted to settle how the service is organised. Coding agents write most of it, so the layout has to be easy for a person to follow and hard for an agent to get wrong.
+- **Options considered:** I gave two agents the same first slice, "Skill profile", and a different architecture each. Both used vertical slices, with one package per feature. Version A wrote each use case as one plain function: lock the user, load the data, run the business rules as pure functions, save, and return the response. It also modelled step states as an explicit state machine. Version B split each slice into commands and queries: a command saves and returns only an id, and a separate query then builds the response.
+- **Choice:** A's design with B's file naming. Every slice has the same few files named by role (`router`, `commands`, `queries`, `models`, `schemas`), and the business rules live in modules named after glossary terms, such as `gap.py` and `path.py`.
+- **Why:** Both versions passed the same acceptance checks, so the choice came down to structure. A's pure functions and state machine give agents fast unit tests and rule out illegal state changes. That mattered in practice: B quietly moved an obsolete step back to "todo", which the spec doesn't allow. Building the response in the same transaction is also simpler and more correct than committing and reading again, and returning only an id was ceremony with no payoff. B's fixed file names, on the other hand, made it much easier to guess where code lives. The trade-off is that A's functions do a bit more in one place.
+- **Agent's role:** I wrote the two architecture briefs. Claude ran two subagents in separate git worktrees without telling them they were being compared, then checked both, ran the same acceptance script against each and compared the results. I picked the hybrid based on its recommendation and asked for the file-naming change.
+- **Commits:** `47d5d1e`
 - **Looking back:**
 
 ### D5. Skill check questions are generated by the model, not taken from an existing dataset
 
 - **When:** day 5
 - **Area:** agent feature, data
-- **Context:** a skill check needs a bank of questions for each skill and level: multiple-choice ones, and explain-back ones that come with a rubric to grade the answer against. We had to decide where those questions come from.
-- **Options considered:** use an existing question dataset available online; write the questions by hand; have the model generate them from the topics in our skill graph and test each one before it is stored.
-- **Choice:** the model generates them. An operator runs a command for a skill and level, the model drafts the questions, and each one must pass a check before it goes into the bank: a second model call has to pick the right option for a multiple-choice question, and for an explain-back question a strong reference answer has to pass its rubric while a weak one must not.
-- **Why:** I reviewed the existing public datasets by hand. None of them had rubrics, which the grading depends on, and the quality of the questions was poor. The generated questions were clearly better, and they are written for our own skills, levels and topics instead of being mapped onto them. Trade-off: filling the bank costs LLM calls and the quality depends on the model, so questions are checked automatically before they are stored and an operator can read the whole bank, with keys and rubrics, to review it.
-- **Agent's role:** I compared the datasets with generated questions myself and made the call. The agent built the generation and the checks, ran them against the real model, and I read the results.
-- **Commits:** b25884233e0450ace9b3ee43b62e5774c28b90184cac7885999b6a1813b8152c
+- **Context:** A skill check needs a bank of questions for each skill and level. Some are multiple choice. Others are explain-back questions, which come with a rubric to grade the answer against. I had to decide where those questions come from.
+- **Options considered:** Use an existing question dataset from the web, write the questions by hand, or have the model generate them from the topics in our skill graph and test each one before it is stored.
+- **Choice:** The model generates them. An operator runs a command for a skill and level, the model drafts the questions, and each one has to pass a check before it goes into the bank. For a multiple-choice question, a second model call has to pick the right option. For an explain-back question, a strong reference answer has to pass the rubric and a weak one has to fail it.
+- **Why:** I went through the public datasets by hand. None of them had rubrics, which the grading depends on, and the questions themselves were poor. The generated questions were clearly better, and they are written for our own skills, levels and topics instead of being mapped onto them. The trade-off is that filling the bank costs LLM calls and the quality depends on the model. That is why every question is checked automatically before it is stored, and why an operator can read the whole bank, keys and rubrics included, to review it.
+- **Agent's role:** I compared the datasets with the generated questions myself and made the call. The agent built the generation and the checks and ran them against the real model, and I read the results.
+- **Commits:** `b258842`
 - **Looking back:**
 
 ### D6. Measure the grader with an offline eval before changing it
 
 - **When:** day 6
 - **Area:** agent feature, testing, tooling
-- **Context:** the tests cover the code around the LLM with scripted models. Nothing told us whether the model itself grades well, so every change to the prompt, the model or its settings was a guess.
-- **Options considered:** adopt an eval framework; build a small harness of our own that calls the real grader; keep reading traces by eye.
-- **Choice:** our own small harness, for the grader first. It grades a fixed set of answers that were built to have known labels and reviewed by a person, and it compares two runs on quality, cost and speed, saying whether a difference is more than noise.
-- **Why:** the grader is the call that decides a verdict. The numbers we care about, a criterion wrongly marked met and the same result when grading twice, are specific to us and easy to compute ourselves. Calling the real grader means we measure what ships. Trade-off: the answers are clear-cut on purpose so their labels aren't a matter of opinion, which makes the set better at catching a grader that got worse than at ranking two good ones.
-- **Agent's role:** I set the scope to the grader and decided the agent writes the labelled answers and I review them. The agent built the harness, drafted the questions with our own generator and wrote the answers. I approved the answers before any scoring run, and the paid runs after a small pilot showed what they would cost.
-- **Commits:** 48903f967b34599fd1d9e0c1dbd1807f3fe5d6e20cf6416f959bd5f1bd5f8ab6
+- **Context:** The tests cover the code around the LLM using scripted models. Nothing told me whether the model itself grades well, so every change to the prompt, the model or its settings was a guess.
+- **Options considered:** Adopt an eval framework, build a small harness of our own that calls the real grader, or keep reading traces by eye.
+- **Choice:** Our own small harness, starting with the grader. It grades a fixed set of answers that were built to have known labels and then reviewed by a person. It also compares two runs on quality, cost and speed, and says whether a difference is more than noise.
+- **Why:** The grader is the call that decides a verdict. The numbers that matter here are how often a criterion is wrongly marked as met, and whether grading the same answer twice gives the same result. Both are specific to this service and easy to compute ourselves. Calling the real grader means the eval measures what ships. The trade-off is that the answers are clear-cut on purpose, so that their labels aren't a matter of opinion. That makes the set better at catching a grader that got worse than at ranking two good ones.
+- **Agent's role:** I limited the scope to the grader and decided that the agent writes the labelled answers and I review them. The agent built the harness, drafted the questions with our own generator and wrote the answers. I approved the answers before any scoring run, and I approved the paid runs once a small pilot had shown what they would cost.
+- **Commits:** `48903f9`
 - **Looking back:**
-
-### D1. Title of the decision
-
-- **When:** day 1, 2, 3, 4 or 5
-- **Area:** for example architecture, data, testing, tooling, interface, agent setup
-- **Context:** what problem or question you faced
-- **Options considered:** the alternatives you weighed, at least two
-- **Choice:** what you went with
-- **Why:** the reasons, including trade-offs you accepted
-- **Agent's role:** what you asked your coding agent to do here, and where you steered, corrected or overruled it
-- **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
-- **Looking back:** would you decide the same way? What would you change with more time?
-
----
-
-### Example
-
-*Delete this example before you submit.*
-
-### D1. Use one shared formatter config instead of editor defaults
-
-- **When:** day 2
-- **Area:** tooling
-- **Context:** files written by the agent and by me were formatted differently, which made diffs noisy.
-- **Options considered:** rely on editor defaults; add a formatter with a config file in the repo.
-- **Choice:** a formatter with a config file, run before every commit.
-- **Why:** clean diffs make the agent's changes easier to review. Trade-off: one extra setup step.
-- **Agent's role:** I asked the agent to add the config and reformat the repo, then checked that only whitespace changed.
-- **Commits:** `a1b2c3d`, `e4f5a6b`
-- **Looking back:** same choice. I'd set it up before the first commit next time.
 
 ## Anything else
 
