@@ -14,6 +14,7 @@ from pydantic_ai.models import Model
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from go_beyond_your_stack.clock import utc_now
+from go_beyond_your_stack.observability import configure_observability
 from go_beyond_your_stack.settings import Settings
 from go_beyond_your_stack.skill_checks.commands import fill_question_bank
 from go_beyond_your_stack.skill_checks.generator import (
@@ -69,6 +70,7 @@ def main(
         parser.error(f"argument --skill: {args.skill} is not a skill of the Skill Graph")
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    configure_observability("fill-question-bank", settings.phoenix_collector_endpoint)
     report = asyncio.run(_fill(settings, graph, model, args))
     print(json.dumps(report.model_dump()))  # noqa: T201 - the command's output
 

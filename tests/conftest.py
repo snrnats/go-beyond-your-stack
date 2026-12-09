@@ -1,3 +1,4 @@
+import os
 from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -19,13 +20,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # No test reaches a real LLM: the grader runs on the scripted models of `tests/grader_models.py`.
 pydantic_ai.models.ALLOW_MODEL_REQUESTS = False
+# Nor does it send traces to Phoenix: an empty endpoint turns tracing off.
+os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = ""
 
 
 @contextmanager
 def _database(name: str, template: str | None = None) -> Generator[str]:
     """Create a database, migrated or copied from `template`, yield its URL, then drop it.
 
-    It lives on the server of `Settings().database_url` (the `make db` one by default). Callers
+    It lives on the server of `Settings().database_url` (the `make infra` one by default). Callers
     add a random suffix to `name` to keep test runs from other checkouts on the same server apart.
     """
     server = make_url(Settings().database_url)
@@ -37,7 +40,7 @@ def _database(name: str, template: str | None = None) -> Generator[str]:
     except OperationalError as error:
         admin.dispose()
         pytest.fail(
-            f"PostgreSQL is not reachable at {server}. Start it with `make db`.\n{error}",
+            f"PostgreSQL is not reachable at {server}. Start it with `make infra`.\n{error}",
             pytrace=False,
         )
 

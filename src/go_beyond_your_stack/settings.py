@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     """Service settings, read from environment variables (e.g. `SKILL_GRAPH_PATH`)."""
 
     skill_graph_path: Path = _REPO_ROOT / "docs" / "example-skill-graph.json"
-    # The local database from `docker-compose.yml` (`make db`).
+    # The local database from `docker-compose.yml` (`make infra`).
     database_url: str = (
         "postgresql+psycopg://gbys:gbys@localhost:5433/gbys"  # pragma: allowlist secret
     )
@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # which then wait: for a replica that should only serve requests while another one grades,
     # and for tests, which run the queued jobs by hand. Nothing else runs them.
     run_worker: bool = True
+    # Where Arize Phoenix takes traces of every LLM call: by default the one `make infra` starts.
+    # Empty, nothing is traced.
+    phoenix_collector_endpoint: str = "http://localhost:6006"
 
     @model_validator(mode="after")
     def _a_skill_check_has_a_question(self) -> Self:

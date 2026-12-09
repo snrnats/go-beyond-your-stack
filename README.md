@@ -10,7 +10,7 @@ You need Docker, [uv](https://docs.astral.sh/uv/) and Python 3.13 (uv installs i
 
 ```bash
 make dev        # install dependencies and the git hooks
-make db         # start PostgreSQL in Docker, on port 5433
+make infra      # start PostgreSQL (port 5433) and Phoenix (port 6006) in Docker
 make migrate    # create or update the tables
 uv run go-beyond-your-stack
 ```
@@ -129,8 +129,21 @@ All settings are environment variables. The defaults are fine for local use; the
 | `CHECK_LENGTH_MC`, `CHECK_LENGTH_EB` | `2`, `3` | Questions per check, by kind. |
 | `SIMULATE_LLM_OUTAGE` | `false` | Makes every LLM call fail, to see how the service copes. |
 | `RUN_WORKER` | `true` | Grade in this process. Turn it off on a replica that should only serve requests. |
+| `PHOENIX_COLLECTOR_ENDPOINT` | `http://localhost:6006` | Where to send traces of LLM calls; empty turns tracing off. See below. |
 
 The full list, with comments, is in `src/go_beyond_your_stack/settings.py`.
+
+### Inspecting LLM calls
+
+Every LLM call, from grading and from `fill-question-bank`, is traced to a local [Arize Phoenix](https://arize.com/docs/phoenix). Each run shows up with its prompt, the model's response, errors and token use. No account or setup is needed: `make infra` starts Phoenix next to the database, and its UI is at http://localhost:6006.
+
+Everything lands in the `go-beyond-your-stack` project, and the service name tells the service and the command apart. Traces keep across restarts in a Docker volume. Phoenix runs without a login, so it is published on this machine only; don't expose port 6006 elsewhere, since the traces include the answers developers write. The tests never send traces.
+
+If Phoenix isn't running, the LLM calls still work, but the log gets warnings that traces can't be sent. To turn tracing off, or to point it at a Phoenix elsewhere (in a deployment, say), set `PHOENIX_COLLECTOR_ENDPOINT`:
+
+```bash
+export PHOENIX_COLLECTOR_ENDPOINT=
+```
 
 ### When something looks wrong
 
@@ -147,7 +160,7 @@ To rehearse an outage, start the service with `SIMULATE_LLM_OUTAGE=true`, submit
 ```bash
 make format   # format and auto-fix
 make lint     # formatting, lint rules and type checks
-make test     # the whole test suite; needs `make db`
+make test     # the whole test suite; needs `make infra`
 ```
 
 The tests run against the local PostgreSQL but in their own databases, so they don't touch your data, and they never call a real LLM.

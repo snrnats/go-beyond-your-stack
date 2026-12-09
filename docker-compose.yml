@@ -1,4 +1,4 @@
-# Local PostgreSQL for development and tests: `make db`.
+# Local PostgreSQL for development and tests, and Arize Phoenix for tracing LLM calls: `make infra`.
 name: go-beyond-your-stack
 
 services:
@@ -18,5 +18,19 @@ services:
       timeout: 5s
       retries: 15
 
+  # Traces of every LLM call, when the service or `fill-question-bank` runs with
+  # PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006. UI and OTLP/HTTP on that port.
+  phoenix:
+    image: arizephoenix/phoenix:version-22.2.0
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+      # No login: the port below is published on this machine's loopback only.
+      PHOENIX_ENABLE_AUTH: "false"
+    ports:
+      - "127.0.0.1:6006:6006"
+    volumes:
+      - phoenix-data:/mnt/data
+
 volumes:
   postgres-data:
+  phoenix-data:
