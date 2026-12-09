@@ -1,6 +1,7 @@
 """The grader suite: one labelled answer through the service's own grader, to a row.
 
-The grader is built as the service builds it (`make_grader`, with the service's limits), on a
+The grader is built as the service builds it (`make_grader`, with the service's effort and
+limits), on a
 metered model. So a change to its prompt, to the code's checks or to how the LLM is asked is
 measured as it ships.
 """
@@ -9,7 +10,7 @@ import asyncio
 import time
 from dataclasses import dataclass
 
-from pydantic_ai.settings import ModelSettings
+from pydantic_ai.profiles.anthropic import AnthropicEffort
 
 from evals.datasets import GraderCase
 from evals.metering import (
@@ -29,11 +30,12 @@ from go_beyond_your_stack.skill_checks.llm import LlmUnavailableError
 
 @dataclass(frozen=True)
 class Limits:
-    """The limits of a case: the service's own for each LLM call (V18), and the seconds the
-    whole case may take. The service's timeout bounds a call's every chunk, not the call, so
-    only the ceiling keeps one hung case from holding a run up.
+    """How a case asks the LLM: the effort and limits of each call, the service's own unless a
+    run asks for another effort (V10, V18), and the seconds the whole case may take. The
+    service's timeout bounds each call; the ceiling bounds a case's calls and retries together.
     """
 
+    effort: AnthropicEffort
     timeout: float
     attempts: int
     retry_delay: float
@@ -53,13 +55,13 @@ async def grade_case(
     rep: int,
     model_for: ModelFor,
     limits: Limits,
-    extra_settings: ModelSettings | None = None,
 ) -> Graded:
     """Grade `case` once, and say what came of it. Never raises for what the LLM did."""
     attempts: list[Attempt] = []
     model = model_for(case)
     grader = make_grader(
-        MeteredModel(model, attempts, extra_settings),
+        MeteredModel(model, attempts),
+        effort=limits.effort,
         timeout=limits.timeout,
         attempts=limits.attempts,
         retry_delay=limits.retry_delay,

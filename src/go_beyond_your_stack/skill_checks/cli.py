@@ -85,8 +85,9 @@ async def _fill(
     and with their LLM for every call, or one that is down when they simulate an outage (V21).
     """
     llm = outage_model() if settings.simulate_llm_outage else model or settings.llm_model
-    # V18: the limits of every LLM call, the same as for grading.
+    # V10, V18: the effort and the limits of every LLM call, the same as for grading.
     limits = {
+        "effort": settings.llm_effort,
         "timeout": settings.llm_timeout_seconds,
         "attempts": settings.llm_attempts,
         "retry_delay": settings.llm_retry_delay_seconds,

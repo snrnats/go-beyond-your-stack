@@ -125,6 +125,8 @@ All settings are environment variables. The defaults are fine for local use; the
 | `SKILL_GRAPH_PATH` | `docs/example-skill-graph.json` | The curated skills, topics and goal templates. |
 | `ANTHROPIC_API_KEY` | none | Needed for grading and for filling the bank. |
 | `LLM_MODEL` | `anthropic:claude-opus-5-5` | The model behind every LLM call. |
+| `LLM_EFFORT` | `medium` | The effort level of every LLM call (`low` to `max`), fixed so that a new model doesn't change how hard it thinks. Ignored by models without effort levels. |
+| `LLM_TIMEOUT_SECONDS` | `60` | The longest one LLM call may take, from the request to its last token. A call that runs out of time is retried, up to `LLM_ATTEMPTS` calls in all (default `3`). |
 | `PASS_MARK` | `0.7` | The score a check passes at. |
 | `CHECK_LENGTH_MC`, `CHECK_LENGTH_EB` | `2`, `3` | Questions per check, by kind. |
 | `SIMULATE_LLM_OUTAGE` | `false` | Makes every LLM call fail, to see how the service copes. |

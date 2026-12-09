@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Self
 
 from pydantic import Field, model_validator
+from pydantic_ai.profiles.anthropic import AnthropicEffort
 from pydantic_settings import BaseSettings
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -35,8 +36,12 @@ class Settings(BaseSettings):
     # The pydantic-ai name of the model behind every LLM call: it grades explain-back answers,
     # and drafts and validates the questions of `fill-question-bank`.
     llm_model: str = "anthropic:claude-opus-5-5"
-    # V18: seconds one LLM call may take; how often a call that gets no response is made in
-    # all; and the seconds before its first retry, doubled for each one after.
+    # The effort level of every LLM call, fixed so that changing the model doesn't silently
+    # change how hard it thinks (V10). Models without effort levels ignore it.
+    llm_effort: AnthropicEffort = "medium"
+    # V18: seconds one LLM call may take in all, from the request to its last token; how often
+    # a call that gets no response or runs out of time is made in all; and the seconds before
+    # its first retry, doubled for each one after.
     llm_timeout_seconds: float = Field(default=60, gt=0)
     llm_attempts: int = Field(default=3, ge=1)
     llm_retry_delay_seconds: float = Field(default=1, ge=0)

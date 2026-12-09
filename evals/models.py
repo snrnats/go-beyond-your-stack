@@ -6,13 +6,11 @@ every wrong "met" there is to give.
 """
 
 from collections.abc import Callable
-from typing import cast
 
 from pydantic_ai.exceptions import UserError
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models import Model, infer_model
 from pydantic_ai.models.function import AgentInfo, FunctionModel
-from pydantic_ai.settings import ModelSettings
 
 from evals.datasets import GraderCase
 from evals.rows import Label
@@ -47,15 +45,6 @@ def model_for(name: str) -> ModelFor:
         msg = f"The model {name!r} can't be used: {error}"
         raise UnusableModelError(msg) from error
     return lambda _case: model
-
-
-def effort_settings(effort: str | None) -> ModelSettings | None:
-    """The settings that ask an Anthropic model for `effort`; none leaves the model at its
-    own default, as the service does.
-    """
-    if effort is None:
-        return None
-    return cast("ModelSettings", {"anthropic_effort": effort})
 
 
 def _stub(case: GraderCase, judge: Callable[[Label], bool]) -> Model:

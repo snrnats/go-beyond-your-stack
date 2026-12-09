@@ -12,7 +12,7 @@ from functools import partial
 from evals import datasets, store
 from evals.datasets import DatasetError, GraderCase, QuestionSet, load_cases, load_questions
 from evals.grader_suite import Limits, grade_case
-from evals.models import EFFORTS, UnusableModelError, effort_settings, model_for
+from evals.models import EFFORTS, UnusableModelError, model_for
 from evals.report import comparison, summary
 from evals.review import render
 from evals.rows import ErrorRow, Row
@@ -59,8 +59,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--effort",
         choices=EFFORTS,
-        help="the effort level to ask an Anthropic"
-        " model for (default: the model's own, as the service runs)",
+        help="the effort level to ask an Anthropic model for (default: the service's LLM_EFFORT)",
     )
     run.add_argument(
         "--reps",
@@ -151,6 +150,7 @@ def _run(args: argparse.Namespace) -> int:
         raise DatasetError(msg)
     name = args.model or settings.llm_model
     limits = Limits(
+        effort=args.effort or settings.llm_effort,
         timeout=settings.llm_timeout_seconds,
         attempts=settings.llm_attempts,
         retry_delay=settings.llm_retry_delay_seconds,
@@ -162,7 +162,7 @@ def _run(args: argparse.Namespace) -> int:
         RunConfig(
             label=args.label,
             model=name,
-            effort=args.effort,
+            effort=limits.effort,
             reps=args.reps,
             timeout=limits.timeout,
             attempts=limits.attempts,
@@ -176,12 +176,7 @@ def _run(args: argparse.Namespace) -> int:
             started_at=store.now(),
         )
     )
-    grade = partial(
-        grade_case,
-        model_for=model_for(name),
-        limits=limits,
-        extra_settings=effort_settings(args.effort),
-    )
+    grade = partial(grade_case, model_for=model_for(name), limits=limits)
     pending = pending_pairs(selected, args.reps, run.done())
     failed = asyncio.run(
         run_cases(pending, grade, run, concurrency=args.concurrency, progress=_progress)
@@ -233,6 +228,7 @@ def _snapshot(args: argparse.Namespace) -> int:
     generate = make_generator(
         explain_back_agent,
         name,
+        effort=settings.llm_effort,
         timeout=settings.llm_timeout_seconds,
         attempts=settings.llm_attempts,
         retry_delay=settings.llm_retry_delay_seconds,

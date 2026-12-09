@@ -8,7 +8,7 @@ from pydantic_ai.models.wrapper import WrapperModel
 
 from evals.grader_suite import Limits, grade_case
 from evals.metering import Attempt, served_other_model, status_of
-from evals.models import UnusableModelError, effort_settings, model_for
+from evals.models import UnusableModelError, model_for
 from evals.rows import ErrorRow, Row
 from go_beyond_your_stack.skill_checks.llm import outage_model
 from tests.grader_models import met, provider_down, scripted
@@ -86,7 +86,7 @@ async def test_a_case_that_hangs_ends_at_the_ceiling():
         await never.wait()
         raise AssertionError
 
-    limits = Limits(timeout=5, attempts=1, retry_delay=0, ceiling=0.01)
+    limits = Limits(effort="medium", timeout=5, attempts=1, retry_delay=0, ceiling=0.01)
     outcome = (await grade_case(case(), 0, lambda _case: FunctionModel(hang), limits)).outcome
 
     assert isinstance(outcome, ErrorRow)
@@ -144,7 +144,7 @@ def test_the_status_of_a_case_is_read_from_the_models_last_response(finish_reaso
     assert status_of(attempts) == status
 
 
-async def test_the_effort_asked_for_reaches_the_model_under_the_services_own_settings():
+async def test_the_effort_and_timeout_of_the_limits_reach_the_model():
     seen = []
 
     def respond(_messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
@@ -152,16 +152,27 @@ async def test_the_effort_asked_for_reaches_the_model_under_the_services_own_set
         judged = [met(criterion, ANSWER) for criterion in ("K1", "K2", "K3")]
         return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"criteria": judged})])
 
-    await grade_case(
-        case(), 0, lambda _case: FunctionModel(respond), LIMITS, effort_settings("low")
-    )
+    limits = Limits(effort="low", timeout=5, attempts=1, retry_delay=0, ceiling=5)
+    await grade_case(case(), 0, lambda _case: FunctionModel(respond), limits)
 
     assert seen[0]["anthropic_effort"] == "low"
-    assert seen[0]["timeout"] == LIMITS.timeout
+    assert seen[0]["timeout"] == limits.timeout
 
 
-def test_no_effort_changes_no_setting():
-    assert effort_settings(None) is None
+async def test_a_call_that_runs_out_of_time_is_kept_as_an_attempt():
+    never = asyncio.Event()
+
+    async def hang(_messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+        await never.wait()
+        raise AssertionError
+
+    limits = Limits(effort="medium", timeout=0.01, attempts=2, retry_delay=0, ceiling=5)
+    graded = await grade_case(case(), 0, lambda _case: FunctionModel(hang), limits)
+
+    assert isinstance(graded.outcome, ErrorRow)
+    assert graded.outcome.failure == "serving_error"
+    assert graded.outcome.attempts == 2
+    assert len(graded.trace) == 2
 
 
 @pytest.mark.parametrize("name", ["stub:unknown", "no-such-provider:model"])

@@ -13,7 +13,7 @@ from typing import Any
 from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter, ModelResponse
 from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.models.wrapper import WrapperModel
-from pydantic_ai.settings import ModelSettings, merge_model_settings
+from pydantic_ai.settings import ModelSettings
 
 from evals.rows import Status, Usage
 
@@ -32,24 +32,13 @@ class Attempt:
 
 
 class MeteredModel(WrapperModel):
-    """A model that records each call made to it in `attempts`, and asks the wrapped model
-    with `extra_settings` on top of its own: a variant's effort level, say. Settings given
-    with a run still win, so the service's timeout is the one that applies.
+    """A model that records each call made to it in `attempts`, a call that fails or is cut
+    off by the service's timeout included.
     """
 
-    def __init__(
-        self,
-        wrapped: Model,
-        attempts: list[Attempt],
-        extra_settings: ModelSettings | None = None,
-    ) -> None:
+    def __init__(self, wrapped: Model, attempts: list[Attempt]) -> None:
         super().__init__(wrapped)
         self.attempts = attempts
-        self.extra_settings = extra_settings
-
-    @property
-    def settings(self) -> ModelSettings | None:
-        return merge_model_settings(self.wrapped.settings, self.extra_settings)
 
     async def request(
         self,
@@ -61,7 +50,8 @@ class MeteredModel(WrapperModel):
         started = time.perf_counter()
         try:
             response = await super().request(messages, model_settings, model_request_parameters)
-        except Exception as error:
+        # BaseException: a call that runs out of time is cancelled, and is still a call.
+        except BaseException as error:
             self.attempts.append(
                 Attempt(
                     seconds=time.perf_counter() - started,

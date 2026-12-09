@@ -90,6 +90,7 @@ def create_queue(
     """
     grader = make_grader(
         outage_model() if settings.simulate_llm_outage else model or settings.llm_model,
+        effort=settings.llm_effort,
         timeout=settings.llm_timeout_seconds,
         attempts=settings.llm_attempts,
         retry_delay=settings.llm_retry_delay_seconds,

@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import Agent
 from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.models import Model
+from pydantic_ai.profiles.anthropic import AnthropicEffort
 
 from go_beyond_your_stack.skill_checks.answers import OPTIONS
 from go_beyond_your_stack.skill_checks.llm import Llm, LlmUnavailableError
@@ -122,37 +123,44 @@ explain_back_agent = Agent(
 _solver = Agent(output_type=Choice, instructions=SOLVER_INSTRUCTIONS, retries={"output": 1})
 
 
-def make_generator[Draft](
+def make_generator[Draft](  # noqa: PLR0913 - the agent, its model, and how every LLM call is made
     agent: Agent[None, Drafts[Draft]],
     model: Model | str,
     *,
+    effort: AnthropicEffort,
     timeout: float,
     attempts: int,
     retry_delay: float,
 ) -> Generator[Draft]:
     """A generator of the drafts `agent` writes, `multiple_choice_agent` or
-    `explain_back_agent`, that asks `model` as `make_grader` does: within `timeout` seconds a
-    call, and up to `attempts` calls when there is no response (V18).
+    `explain_back_agent`, that asks `model` as `make_grader` does: at `effort`, within
+    `timeout` seconds a call, and up to `attempts` calls when there is no response (V18).
     """
-    llm = Llm(model, timeout, attempts, retry_delay)
+    llm = Llm(model, effort, timeout, attempts, retry_delay)
 
     async def generate(request: GenerationRequest, count: int) -> list[Draft]:
-        # The sampling is left to the model: drafts should differ from one fill to the next.
         output = await _usable(llm.ask(agent, generation_prompt(request, count), deps=None))
         return output.questions
 
     return generate
 
 
-def make_solver(model: Model | str, *, timeout: float, attempts: int, retry_delay: float) -> Solver:
+def make_solver(
+    model: Model | str,
+    *,
+    effort: AnthropicEffort,
+    timeout: float,
+    attempts: int,
+    retry_delay: float,
+) -> Solver:
     """A solver that asks `model` as `make_grader` does (V18). Each question is a call of its
     own, with nothing of the call that drafted it (V3).
     """
-    llm = Llm(model, timeout, attempts, retry_delay)
+    llm = Llm(model, effort, timeout, attempts, retry_delay)
 
     async def solve(prompt: str, options: Sequence[str]) -> int:
         request = solver_prompt(prompt, options)
-        output = await _usable(llm.ask(_solver, request, deps=None, deterministic=True))
+        output = await _usable(llm.ask(_solver, request, deps=None))
         return output.option
 
     return solve
