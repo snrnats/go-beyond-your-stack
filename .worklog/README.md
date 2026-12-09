@@ -115,7 +115,7 @@ Then, I refined the product spec through a structured interview (/grill-with-doc
 - **Choice:** our own small harness, for the grader first. It grades a fixed set of answers that were built to have known labels and reviewed by a person, and it compares two runs on quality, cost and speed, saying whether a difference is more than noise.
 - **Why:** the grader is the call that decides a verdict. The numbers we care about, a criterion wrongly marked met and the same result when grading twice, are specific to us and easy to compute ourselves. Calling the real grader means we measure what ships. Trade-off: the answers are clear-cut on purpose so their labels aren't a matter of opinion, which makes the set better at catching a grader that got worse than at ranking two good ones.
 - **Agent's role:** I set the scope to the grader and decided the agent writes the labelled answers and I review them. The agent built the harness, drafted the questions with our own generator and wrote the answers. I approved the answers before any scoring run, and the paid runs after a small pilot showed what they would cost.
-- **Commits:**
+- **Commits:** 48903f967b34599fd1d9e0c1dbd1807f3fe5d6e20cf6416f959bd5f1bd5f8ab6
 - **Looking back:**
 
 ### D1. Title of the decision
