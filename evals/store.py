@@ -43,7 +43,8 @@ class RunConfig(BaseModel):
 
     label: str
     model: str
-    # The effort level asked of the model; None leaves it at the model's own default.
+    # The effort level asked of the model; None, in runs made before it was always set, left
+    # it at the model's own default.
     effort: str | None
     reps: int
     timeout: float

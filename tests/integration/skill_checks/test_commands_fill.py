@@ -344,7 +344,7 @@ async def test_with_the_llm_down_a_fill_ends_in_a_report_and_stores_nothing_av2_
     sessions, skill_graph, skill
 ):
     def made(make, *agent):
-        return make(*agent, outage_model(), timeout=5, attempts=2, retry_delay=0)
+        return make(*agent, outage_model(), effort="high", timeout=5, attempts=2, retry_delay=0)
 
     report = await fill(
         sessions,

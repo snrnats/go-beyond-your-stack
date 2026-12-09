@@ -190,7 +190,7 @@ A **Skill Check** is an optional, AI-graded self-evaluation, a proof of skill, f
 ### Grading
 
 - **V9. MC** scores 1 if correct and 0 if not.
-- **V10. EB.** The LLM gets the question, the Rubric and the answer, with the answer delimited and marked as data, not instructions. Sampling is set as deterministic as the model allows; some models ignore the setting, so repeatable results rest on the code checks below. For each criterion it returns `met`, plus:
+- **V10. EB.** The LLM gets the question, the Rubric and the answer, with the answer delimited and marked as data, not instructions. The model runs at a fixed, configured effort level, so changing the model doesn't silently change how hard it reasons. No sampling setting such as temperature is sent, as current models reject them; repeatable results rest on the fixed effort and the code checks below, and are measured by AV11. For each criterion it returns `met`, plus:
   - when met, `evidence`: a quote from the answer that shows the criterion is met;
   - when not met, `reason`: a specific explanation, addressed to the **User**, of what their answer is missing or gets wrong. This is shown to the **User** as feedback, so it must not be generic.
 

@@ -55,7 +55,7 @@ EDGES = [
 
 
 def made(make, model, *, attempts: int = 3):
-    return make(model, timeout=5, attempts=attempts, retry_delay=0)
+    return make(model, effort="high", timeout=5, attempts=attempts, retry_delay=0)
 
 
 async def ask(make, model, *, attempts: int = 3):
@@ -173,30 +173,24 @@ async def test_the_solver_sees_the_prompt_and_the_option_texts_and_nothing_else_
     )
 
 
-async def test_the_solver_is_asked_deterministically_and_within_the_timeout_v18():
+@pytest.mark.parametrize(
+    ("make", "output"),
+    [
+        pytest.param(make_solver, {"option": 0}, id="solver"),
+        pytest.param(make_multiple_choice_generator, MC_DRAFTS, id="mc generator"),
+    ],
+)
+async def test_the_model_is_asked_at_the_effort_set_and_within_the_timeout_v18(make, output):
     seen = []
 
     def respond(_messages, info):
         seen.append(info.model_settings)
-        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"option": 0})])
+        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, output)])
 
-    await ask(make_solver, FunctionModel(respond))
+    await ask(make, FunctionModel(respond))
 
     (settings,) = seen
-    assert (settings["temperature"], settings["timeout"]) == (0, 5)
-
-
-async def test_the_generator_is_asked_within_the_timeout_v18():
-    seen = []
-
-    def respond(_messages, info):
-        seen.append(info.model_settings)
-        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, MC_DRAFTS)])
-
-    await ask(make_multiple_choice_generator, FunctionModel(respond))
-
-    # The sampling is left to the model: drafts should differ from one fill to the next.
-    (settings,) = seen
+    assert settings["anthropic_effort"] == "high"
     assert settings["timeout"] == 5
     assert "temperature" not in settings
 

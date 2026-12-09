@@ -5,7 +5,6 @@ ones of `grading.py`; code's result is final.
 """
 
 import hashlib
-import warnings
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -13,6 +12,7 @@ from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext
 from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.models import Model
+from pydantic_ai.profiles.anthropic import AnthropicEffort
 
 from go_beyond_your_stack.skill_checks.grading import (
     ExplainBackGrading,
@@ -22,14 +22,6 @@ from go_beyond_your_stack.skill_checks.grading import (
 )
 from go_beyond_your_stack.skill_checks.llm import Llm
 from go_beyond_your_stack.skill_checks.questions import Rubric
-
-# Temperature 0 is sent to every model (V10). Some, the default one among them, don't take
-# sampling parameters; pydantic-ai drops the setting for them and says so on every call.
-warnings.filterwarnings(
-    "ignore",
-    message=r"Sampling parameters \['temperature'\] are not supported by ",
-    category=UserWarning,
-)
 
 # Grades one answer: `(the question's prompt, its Rubric, the answer)` → the final grading.
 # Raises `LlmUnavailableError` when the LLM gives no response.
@@ -94,15 +86,22 @@ def _check_output(ctx: RunContext[_Request], output: Judgements) -> Judgements:
     return output
 
 
-def make_grader(model: Model | str, *, timeout: float, attempts: int, retry_delay: float) -> Grader:
-    """A grader that asks `model`, a pydantic-ai model or the name of one.
+def make_grader(
+    model: Model | str,
+    *,
+    effort: AnthropicEffort,
+    timeout: float,
+    attempts: int,
+    retry_delay: float,
+) -> Grader:
+    """A grader that asks `model`, a pydantic-ai model or the name of one, at `effort` (V10).
 
-    Each call to the model gets `timeout` seconds. A call that gets no response, an error or a
-    timeout, is made up to `attempts` times, after waits that start at `retry_delay` seconds
-    and double, with jitter (V18). A name is resolved at each call, so a model that can't be
+    Each call to the model gets `timeout` seconds in all. A call that gets no response, an
+    error or a timeout, is made up to `attempts` times, after waits that start at `retry_delay`
+    seconds and double, with jitter (V18). A name is resolved at each call, so a model that can't be
     used yet, for want of an API key, is an unavailable LLM and not a failed start (`Llm.ask`).
     """
-    llm = Llm(model, timeout, attempts, retry_delay)
+    llm = Llm(model, effort, timeout, attempts, retry_delay)
 
     async def grade(prompt: str, rubric: Rubric, answer: str) -> ExplainBackGrading:
         """V10, V11: the model's Judgements of `answer` after the code's checks.
@@ -113,10 +112,7 @@ def make_grader(model: Model | str, *, timeout: float, attempts: int, retry_dela
         """
         request = _Request(rubric, answer)
         try:
-            # As deterministic as the model allows (V10).
-            output = await llm.ask(
-                _agent, grading_prompt(prompt, rubric, answer), deps=request, deterministic=True
-            )
+            output = await llm.ask(_agent, grading_prompt(prompt, rubric, answer), deps=request)
         except UnexpectedModelBehavior as error:
             problem = f"The grader's output was unusable twice: {error}"
             return none_assessed(rubric, retries=1, problem=problem)

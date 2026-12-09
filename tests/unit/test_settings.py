@@ -36,6 +36,7 @@ def test_a_check_may_have_questions_of_one_kind_only(mc, eb):
         {"pass_mark": "-0.1"},
         {"llm_attempts": 0},
         {"llm_timeout_seconds": 0},
+        {"llm_effort": "extreme"},
     ],
 )
 def test_a_setting_that_would_break_scoring_or_grading_is_rejected(invalid):

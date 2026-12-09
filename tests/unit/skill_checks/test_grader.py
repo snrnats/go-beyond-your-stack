@@ -1,5 +1,7 @@
 """The grader against scripted models: what it sends, and what the code makes of the output."""
 
+import asyncio
+
 import pytest
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.messages import ModelResponse, ToolCallPart
@@ -35,8 +37,8 @@ def result(criterion: str, outcome: CriterionOutcome, **text: str) -> CriterionR
     return CriterionResult(id=criterion, result=outcome, **text)
 
 
-async def grade(model, answer: str = ANSWER, *, attempts: int = 3):
-    grader = make_grader(model, timeout=5, attempts=attempts, retry_delay=0)
+async def grade(model, answer: str = ANSWER, *, attempts: int = 3, limit: float = 5):
+    grader = make_grader(model, effort="high", timeout=limit, attempts=attempts, retry_delay=0)
     return await grader(PROMPT, RUBRIC, answer)
 
 
@@ -88,7 +90,7 @@ async def test_an_answer_cant_close_its_own_delimiter_v10():
     assert grading_prompt(PROMPT, RUBRIC, ANSWER).splitlines()[-1] != text.splitlines()[-1]
 
 
-async def test_the_model_is_asked_deterministically_and_within_the_timeout_v10_v18():
+async def test_the_model_is_asked_at_the_effort_set_and_within_the_timeout_v10_v18():
     seen = []
 
     def respond(_messages, info):
@@ -98,7 +100,27 @@ async def test_the_model_is_asked_deterministically_and_within_the_timeout_v10_v
     await grade(FunctionModel(respond))
 
     (settings,) = seen
-    assert (settings["temperature"], settings["timeout"]) == (0, 5)
+    assert settings["anthropic_effort"] == "high"
+    assert settings["timeout"] == 5
+    # Current models reject sampling settings: none is sent.
+    assert "temperature" not in settings
+
+
+async def test_a_call_that_runs_out_of_time_is_retried_then_unavailable_v18():
+    never = asyncio.Event()
+    calls = []
+
+    async def hang(_messages, _info):
+        calls.append(1)
+        await never.wait()
+        raise AssertionError
+
+    # The timeout bounds the whole call, not only the wait for each chunk of it.
+    async with asyncio.timeout(5):
+        with pytest.raises(LlmUnavailableError, match="ModelRequestTimeout"):
+            await grade(FunctionModel(hang), attempts=2, limit=0.01)
+
+    assert len(calls) == 2
 
 
 async def test_invalid_output_is_sent_back_once_with_what_failed_v11():

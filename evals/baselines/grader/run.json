@@ -1,7 +1,7 @@
 {
-  "label": "opus-5-5",
+  "label": "effort-medium-timeout-main",
   "model": "anthropic:claude-opus-5-5",
-  "effort": null,
+  "effort": "medium",
   "reps": 2,
   "timeout": 60.0,
   "attempts": 3,
@@ -13,7 +13,7 @@
     "pydantic-ai-slim": "2.79.0",
     "anthropic": "2.18.0"
   },
-  "git_commit": "6e88f97",
+  "git_commit": "cae01d0",
   "git_dirty": true,
-  "started_at": "2026-12-09T01:45:24.523758Z"
+  "started_at": "2026-12-09T02:31:58.929080Z"
 }
