@@ -1,10 +1,10 @@
-.PHONY: dev db migrate lint format test audit hooks hooks-install
+.PHONY: dev infra migrate lint format test audit hooks hooks-install
 
 dev:
 	uv sync --all-groups
 	uv run prek install
 
-db:
+infra:
 	docker compose up -d --wait
 
 migrate:

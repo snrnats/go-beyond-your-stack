@@ -22,6 +22,7 @@ class ProblemType:
 # Every problem code the API can return. Slices add their codes here (api.md §2.2).
 PROBLEM_TYPES: dict[str, ProblemType] = {
     "malformed-request": ProblemType(400, "The request can't be read"),
+    "invalid-cursor": ProblemType(400, "The cursor can't be used for this list"),
     "not-found": ProblemType(404, "The resource was not found"),
     "no-active-goal": ProblemType(404, "The user has no active goal"),
     "method-not-allowed": ProblemType(405, "The method is not allowed on this resource"),
@@ -29,6 +30,9 @@ PROBLEM_TYPES: dict[str, ProblemType] = {
     "step-obsolete": ProblemType(409, "The step is obsolete and can't be changed"),
     "skip-limit": ProblemType(409, "The increment allows no more skipped steps"),
     "invalid-step-transition": ProblemType(409, "The step can't make this change in its state"),
+    "not-in-path": ProblemType(409, "The increment is not in the user's current path"),
+    "no-questions": ProblemType(409, "No questions are available for this increment"),
+    "skill-check-closed": ProblemType(409, "The skill check takes no answers any more"),
     "validation-failed": ProblemType(422, "The request has invalid content"),
     "internal-error": ProblemType(500, "The service failed to handle the request"),
     # Any other HTTP error raised by FastAPI or Starlette; it carries that error's own status.

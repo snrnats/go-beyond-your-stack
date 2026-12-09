@@ -9,6 +9,7 @@ from go_beyond_your_stack.goals.steps import (
     StepRefusedError,
     change_step,
     complete,
+    complete_by_check,
     make_obsolete,
     reopen,
     skip,
@@ -118,3 +119,24 @@ def test_a_placeholder_alone_in_its_increment_cant_be_skipped_c2():
 
     with pytest.raises(StepRefusedError, match=r"Increment \(2, 1\) allows 0 skipped"):
         skip(placeholder, [placeholder])
+
+
+def test_a_passed_skill_check_completes_a_todo_step_with_source_check_v16():
+    done = complete_by_check(step(1, 2, 1), NOW)
+
+    assert (done.state, done.completion) == ("done", Completion("check", NOW))
+
+
+@pytest.mark.parametrize(
+    ("state", "code"),
+    [
+        ("done", "invalid-step-transition"),
+        ("skipped", "invalid-step-transition"),
+        ("obsolete", "step-obsolete"),
+    ],
+)
+def test_a_skill_check_completes_only_a_todo_step_v16(state, code):
+    with pytest.raises(StepRefusedError) as refused:
+        complete_by_check(step(1, 2, 1, state=state), NOW)
+
+    assert refused.value.code == code

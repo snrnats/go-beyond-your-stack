@@ -1,8 +1,6 @@
 import pytest
-from fastapi.testclient import TestClient
 
-from go_beyond_your_stack.main import create_app
-from go_beyond_your_stack.settings import Settings
+from tests.api.helpers import make_settings, start
 
 PROBLEMS = "https://go-beyond-your-stack.internal/problems/"
 
@@ -21,12 +19,10 @@ def test_a_new_user_has_no_skills(client, user_id):
 def test_set_skills_and_read_them_back_ap1(database_url, user_id):
     # AP1, the skills part, on the example graph: JavaScript is 7, Express.js is 49.
     expected = [
-        {"skill": 7, "level": 3, "years": 5, "source": "stated"},
-        {"skill": 49, "level": 2, "years": 2, "source": "stated"},
+        {"skill": 7, "level": 3, "years": 5, "source": "stated", "verifiedLevel": None},
+        {"skill": 49, "level": 2, "years": 2, "source": "stated", "verifiedLevel": None},
     ]
-    with TestClient(
-        create_app(Settings(database_url=database_url, recalculate_outdated_goals_on_startup=False))
-    ) as client:
+    with start(make_settings(database_url)) as client:
         response = client.patch(
             skills_url(user_id),
             json=[{"skill": 7, "level": 3, "years": 5}, {"skill": 49, "level": 2, "years": 2}],
@@ -44,7 +40,9 @@ def test_level_0_removes_an_entry(client, user_id):
     response = client.patch(skills_url(user_id), json=[{"skill": 1, "level": 0}])
 
     assert response.status_code == 200
-    assert response.json() == [{"skill": 2, "level": 1, "years": 0, "source": "stated"}]
+    assert response.json() == [
+        {"skill": 2, "level": 1, "years": 0, "source": "stated", "verifiedLevel": None}
+    ]
 
 
 def test_unknown_skill_is_rejected_and_nothing_is_saved(client, user_id):
@@ -99,7 +97,9 @@ def test_an_empty_change_changes_nothing(client, user_id):
     response = client.patch(skills_url(user_id), json=[])
 
     assert response.status_code == 200
-    assert response.json() == [{"skill": 1, "level": 2, "years": 3, "source": "stated"}]
+    assert response.json() == [
+        {"skill": 1, "level": 2, "years": 3, "source": "stated", "verifiedLevel": None}
+    ]
 
 
 @pytest.mark.parametrize(

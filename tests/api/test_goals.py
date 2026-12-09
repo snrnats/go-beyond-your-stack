@@ -93,6 +93,7 @@ def test_a_goal_has_its_gap_and_path(client, user_id):
                 "minutes": None,
                 "state": "todo",
                 "completion": None,
+                "verified": False,
             }
             for step, level in zip(goal["steps"], [1, 2, 3], strict=True)
         ],
@@ -126,8 +127,8 @@ def test_skills_and_goal_read_back_ap1(example_client, user_id):
         example_client.get(f"/users/{user_id}/skills").json()
         == response.json()
         == [
-            {"skill": 7, "level": 3, "years": 5, "source": "stated"},
-            {"skill": 49, "level": 2, "years": 2, "source": "stated"},
+            {"skill": 7, "level": 3, "years": 5, "source": "stated", "verifiedLevel": None},
+            {"skill": 49, "level": 2, "years": 2, "source": "stated", "verifiedLevel": None},
         ]
     )
     assert example_client.get(goals_url(user_id, "current")).json() == goal
@@ -429,9 +430,8 @@ def test_finishing_typescript_3_raises_the_profile_and_next_moves_on_ac1(example
     for step in typescript:
         goal = change_step(client, user_id, step, "complete")
 
-    assert {"skill": 26, "level": 3, "years": 0, "source": "path"} in client.get(
-        f"/users/{user_id}/skills"
-    ).json()
+    path_entry = {"skill": 26, "level": 3, "years": 0, "source": "path", "verifiedLevel": None}
+    assert path_entry in client.get(f"/users/{user_id}/skills").json()
     assert 26 not in item_skills(goal)
     next_steps = client.get(goals_url(user_id, "current", "next")).json()["steps"]
     assert next_steps == todo(goal)[:1]

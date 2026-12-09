@@ -16,7 +16,12 @@ class SkillEntryChange(CamelModel):
 
 
 class SkillEntryView(CamelModel):
+    """A Skill Entry. `verified_level` is the highest level of the skill the user has a current
+    Verification for, if any.
+    """
+
     skill: int
     level: int
     years: int
     source: Source
+    verified_level: int | None

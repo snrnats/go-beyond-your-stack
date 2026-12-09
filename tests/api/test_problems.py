@@ -5,8 +5,8 @@ from fastapi import HTTPException, Path
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
-from go_beyond_your_stack.main import create_app
 from go_beyond_your_stack.problems import PROBLEM_TYPE_BASE, ProblemError
+from tests.api.helpers import make_app
 
 
 class Entry(BaseModel):
@@ -17,7 +17,7 @@ class Entry(BaseModel):
 @pytest.fixture
 def probe_client(settings):
     """An app with test-only routes that fail in the ways real endpoints will."""
-    app = create_app(settings)
+    app = make_app(settings)
 
     @app.patch("/probe/{user_id}")
     def validate(user_id: Annotated[str, Path(min_length=3)], entries: list[Entry]) -> None:

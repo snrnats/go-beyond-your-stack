@@ -1,4 +1,4 @@
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +16,17 @@ async def lock_user(session: AsyncSession, user_id: str) -> None:
     await session.execute(
         upsert.on_conflict_do_update(index_elements=[UserRow.id], set_={"id": upsert.excluded.id})
     )
+
+
+async def lock_existing_user(session: AsyncSession, user_id: str) -> bool:
+    """Lock the user's row until the transaction ends, without creating it; False when the
+    service keeps no data for the user.
+
+    For a write no request of the user set off, such as a grading result that arrives after
+    the user was erased (api.md §3.5): it must not bring the user back.
+    """
+    locked = await session.scalar(select(UserRow.id).where(UserRow.id == user_id).with_for_update())
+    return locked is not None
 
 
 async def erase_user(session: AsyncSession, user_id: str) -> None:

@@ -23,6 +23,7 @@ from go_beyond_your_stack.goals.schemas import (
 )
 from go_beyond_your_stack.problems import ProblemError
 from go_beyond_your_stack.skill_graph.graph import SkillGraph
+from go_beyond_your_stack.skills.queries import current_verifications
 
 # `{goalId}` in a path: a goal's id, or `current` for the user's active goal.
 type GoalRef = UUID | Literal["current"]
@@ -84,7 +85,8 @@ async def read_next(
     rows = await session.scalars(
         select(StepRow).where(StepRow.goal_id == goal_id).order_by(StepRow.position)
     )
-    steps = [_step_view(graph, row) for row in rows]
+    verified = await current_verifications(session, user_id)
+    steps = [_step_view(graph, row, verified) for row in rows]
     todo = [step for step in steps if step.state == "todo"]
     run = next_run([step.minutes for step in todo], minutes)
     completed = [step for step in steps if step.completion]
@@ -97,6 +99,28 @@ async def read_next(
             days_since(last.completion.at, now) if last and last.completion else None
         ),
     )
+
+
+async def increment_in_path(session: AsyncSession, user_id: str, skill_id: int, level: int) -> bool:
+    """Whether the user's current path has the increment `(skill_id, level)`: at least one step
+    of it that isn't obsolete, whatever the states of its steps (V5).
+
+    That is the path as `recalculate_path` keeps it: an increment with a `done` or `skipped`
+    step keeps its place even when its remaining `todo` steps went obsolete. False for a user
+    with no active goal.
+    """
+    step_id = await session.scalar(
+        select(StepRow.id)
+        .join(GoalRow, StepRow.goal_id == GoalRow.id)
+        .where(
+            *goal_filter(user_id, "current"),
+            StepRow.skill_id == skill_id,
+            StepRow.level == level,
+            StepRow.state != "obsolete",
+        )
+        .limit(1)
+    )
+    return step_id is not None
 
 
 def goal_filter(user_id: str, goal_ref: GoalRef) -> list[ColumnElement[bool]]:
@@ -115,12 +139,14 @@ def goal_missing(goal_ref: GoalRef) -> ProblemError:
 async def goal_view(session: AsyncSession, graph: SkillGraph, goal_id: UUID) -> GoalView:
     """The Goal view of an existing goal. Topic titles, summaries and minutes come from `graph`.
 
-    A step whose Topic is no longer in the graph reads like a placeholder (`topic` null).
+    A step whose Topic is no longer in the graph reads like a placeholder (`topic` null). Each
+    step says whether its increment has a current Verification (§6, "Verification lifecycle").
     """
     goal = (
         await session.execute(
             select(
                 GoalRow.id,
+                GoalRow.user_id,
                 GoalRow.template_id,
                 GoalRow.status,
                 GoalRow.revision,
@@ -141,6 +167,7 @@ async def goal_view(session: AsyncSession, graph: SkillGraph, goal_id: UUID) -> 
     steps = await session.scalars(
         select(StepRow).where(StepRow.goal_id == goal_id).order_by(StepRow.position)
     )
+    verified = await current_verifications(session, goal.user_id)
     snapshot = GapSnapshot.model_validate(goal.gap)
     return GoalView(
         id=goal.id,
@@ -155,11 +182,12 @@ async def goal_view(session: AsyncSession, graph: SkillGraph, goal_id: UUID) -> 
                 AdjustmentView.model_validate(a, from_attributes=True) for a in adjustments
             ],
         ),
-        steps=[_step_view(graph, step) for step in steps],
+        steps=[_step_view(graph, step, verified) for step in steps],
     )
 
 
-def _step_view(graph: SkillGraph, step: StepRow) -> StepView:
+def _step_view(graph: SkillGraph, step: StepRow, verified: set[tuple[int, int]]) -> StepView:
+    """`verified` holds the increments the user has a current Verification for."""
     topic = graph.topic(step.topic_id) if step.topic_id else None
     completion = (
         CompletionView(
@@ -176,4 +204,5 @@ def _step_view(graph: SkillGraph, step: StepRow) -> StepView:
         minutes=topic.minutes if topic else None,
         state=step.state,
         completion=completion,
+        verified=(step.skill_id, step.level) in verified,
     )
