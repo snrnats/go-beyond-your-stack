@@ -80,13 +80,14 @@ of its options is correct. Work out which one, and return its number.
 @dataclass(frozen=True)
 class GenerationRequest:
     """What a batch of questions is written about (V2): a Skill Increment, by the skill's name
-    and the level's number and name, its Topics, and the prompts of the questions the bank
-    already holds for it.
+    and the level's number, name and description (when there is one), its Topics, and the
+    prompts of the questions the bank already holds for it.
     """
 
     skill: str
     level: int
     level_name: str
+    level_description: str = ""
     topics: tuple[Topic, ...] = ()
     banked_prompts: tuple[str, ...] = ()
 
@@ -159,16 +160,19 @@ def make_solver(model: Model | str, *, timeout: float, attempts: int, retry_dela
 
 def generation_prompt(request: GenerationRequest, count: int) -> str:
     """The request to write `count` questions (V2): from the increment's Topics, their titles
-    and summaries, or with no Topics from the skill's and the level's names alone; and the
-    prompts already in the bank, which are not to be repeated.
+    and summaries, or with no Topics from the skill and the level alone; the level's
+    description when there is one; and the prompts already in the bank, which are not to be
+    repeated.
     """
     lines = [
         f"Write {count} question{'s' if count != 1 else ''} for this skill increment.",
         "",
         f"Skill: {request.skill}",
         f"Level to reach: {request.level} ({request.level_name})",
-        "",
     ]
+    if request.level_description:
+        lines.append(f"What a developer at this level can do: {request.level_description}")
+    lines.append("")
     if request.topics:
         lines.append("Topics that lead to this level; write the questions from them:")
         lines += [

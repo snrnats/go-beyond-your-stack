@@ -14,7 +14,7 @@ The service never edits the graph at runtime. This skill is the only way it chan
 1. **Read** the graph file and `GLOSSARY.md`. Use glossary terms exactly.
 2. **Plan the change** and show it to the user as a short table before writing: what you're adding or changing, and why. If the request is vague ("make it better"), suggest 3–5 concrete improvements and let the user choose.
 3. **Edit** the JSON, following the rules below.
-4. **Bump `version`**: increment the trailing number (`example-1` → `example-2`), or follow the user's scheme.
+4. **Bump `version`**: increment the trailing number (`example-2` → `example-3`), or follow the user's scheme.
 5. **Validate**: `python3 -I .agents/skills/extend-skill-graph/validate.py <graph.json>`. Fix every error and run it again until it exits 0. Read the warnings and act on them.
 6. **Report** what changed (counts per section) and any warning you left in deliberately.
 
@@ -28,8 +28,8 @@ The full contract is in the spec, §1. These are the judgement calls the validat
 - Before adding a node, check that it isn't a duplicate under another name ("React" vs "React.js").
 
 ### `prerequisites` — `{skill, requires, minLevel, reason?, _?}`
-- Add a prerequisite only when the skill really **can't be learned** without the other one, not just when the two often appear together. Next.js needs React.js. Docker doesn't need Linux at Working level.
-- `minLevel` is usually 2 (Working). Use 1 when awareness is enough, and 3 only in rare cases.
+- Add a prerequisite only when the skill really **can't be learned** without the other one, not just when the two often appear together. Next.js needs React.js. Docker doesn't need Linux at Intermediate level.
+- `minLevel` is usually 2 (Intermediate). Use 1 (Basic) when the basics are enough, and 3 only in rare cases.
 - Keep prerequisites minimal. Don't add `A→C` when `A→B→C` already exists.
 - `_` is a free-text label for humans, e.g. `"Next.js needs React.js"`.
 

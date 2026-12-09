@@ -14,6 +14,7 @@ type GoalKind = Literal["role", "project", "stack"]
 class Level:
     level: int
     name: str
+    description: str
 
 
 @dataclass(frozen=True)
@@ -107,8 +108,8 @@ class SkillGraph:
     def goal_template(self, template_id: str) -> GoalTemplate | None:
         return self._goal_templates_by_id.get(template_id)
 
-    def level_name(self, level: int) -> str:
-        return self._level_names[level]
+    def level(self, level: int) -> Level:
+        return self._levels_by_number[level]
 
     @cached_property
     def _skills_by_id(self) -> dict[int, Skill]:
@@ -123,8 +124,8 @@ class SkillGraph:
         return {template.id: template for template in self.goal_templates}
 
     @cached_property
-    def _level_names(self) -> dict[int, str]:
-        return {level.level: level.name for level in self.levels}
+    def _levels_by_number(self) -> dict[int, Level]:
+        return {level.level: level for level in self.levels}
 
     @cached_property
     def _prerequisites_by_skill(self) -> dict[int, tuple[Prerequisite, ...]]:

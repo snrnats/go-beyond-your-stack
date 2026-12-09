@@ -21,12 +21,22 @@ Every capability reads one curated, versioned **Skill Graph** file. The service 
 | Section | Shape | Notes |
 |---|---|---|
 | `version` | string | Bumped on every change. Paths record the version they were built from. |
-| `levels` | `{0..4: name}` | 0 None, 1 Aware, 2 Working, 3 Proficient, 4 Expert. |
+| `levels` | `{0..4: {name, description}}` | 0 None, 1 Basic, 2 Intermediate, 3 Advanced, 4 Expert. `description` says what a developer at that level can do (see below). |
 | `nodes` | `{id, name}` | One per **Skill**. Ids are stable integers and are never reused. |
 | `prerequisites` | `{skill, requires, minLevel, reason?}` | Learning `skill` at any level needs `requires` at `minLevel` or higher. Must form a DAG. |
 | `transfers` | `{from, to, strength, reason}` | `strength` is `partial` or `strong`. `reason` is shown to the user. Direction matters. |
 | `goalTemplates` | `{id, kind, name, target: [{skill, level}]}` | **Goal Templates**. `kind` is `role`, `project` or `stack`. |
 | `topics` | `{id, skill, level, order, title, minutes, summary?, resources?}` | A **Topic** at `level` L teaches the step from L−1 to L. `minutes` is 15–25. `order` sorts the Topics within one (skill, level). |
+
+Level descriptions, as shown to users:
+
+| Level | Name | Description |
+|---|---|---|
+| 0 | None | You haven't used this skill yet. |
+| 1 | Basic | You know the basics with this skill but may need help to complete tasks. |
+| 2 | Intermediate | You can handle regular tasks using this skill, and execute them efficiently without help. |
+| 3 | Advanced | You have specialized knowledge, and can handle complex tasks using this skill without help. |
+| 4 | Expert | You can solve new and unique problems that others can't, and guide others using this skill. |
 
 The `goalTemplates` and `topics` sections are new. The example file doesn't have them yet. The demo needs 3–4 Goal Templates, plus Topics for the skills those goals reach.
 
@@ -48,7 +58,7 @@ Stores who the **User** is, what they know, and what they're aiming for.
 ### Edge cases
 
 - An unknown skill id or goal id is rejected, and nothing is saved.
-- `years` with level 1 is allowed. Someone can be Aware of a tool they've had near them for years.
+- `years` with level 1 is allowed. Someone can know only the basics of a tool they've had near them for years.
 - When the user lowers a level that came from the path, `source` becomes `stated`. The user's word always wins.
 
 ### Acceptance
@@ -67,7 +77,7 @@ Lists what's missing between the profile and the goal, starting from the skill g
 ### Calculation
 
 1. **Required skills.** Start with the goal's **Target Profile**. Add every **Addition**. Then follow **Prerequisites** down the graph, but only from skills the user still has to learn: if skill S is required and its **Effective Level** (step 3) is below its required level, each prerequisite R of S is required at `minLevel`. A skill the user already meets, from a stated level or a transfer, pulls in no prerequisites, and neither does a prerequisite the user already meets. When the same skill is required more than once, the highest level wins.
-2. **Assumed level.** For each required skill T, look at every transfer `X → T` where the user's *stated* level in X is 2 (Working) or higher. A `strong` transfer gives `min(level(X), 2)`. A `partial` transfer gives `min(level(X), 1)`. The assumed level is the best of these. Transfers don't chain: an assumed level never feeds another transfer.
+2. **Assumed level.** For each required skill T, look at every transfer `X → T` where the user's *stated* level in X is 2 (Intermediate) or higher. A `strong` transfer gives `min(level(X), 2)`. A `partial` transfer gives `min(level(X), 1)`. The assumed level is the best of these. Transfers don't chain: an assumed level never feeds another transfer.
 3. **Effective Level** = max(stated, assumed).
 4. A **Gap Item** is any required skill whose Effective Level is below its required level, minus the **Exclusions**.
 

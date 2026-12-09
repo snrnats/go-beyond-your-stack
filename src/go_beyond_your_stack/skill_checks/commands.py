@@ -321,7 +321,8 @@ async def fill_question_bank(
         request = GenerationRequest(
             skill=skill.name,
             level=level,
-            level_name=graph.level_name(level),
+            level_name=graph.level(level).name,
+            level_description=graph.level(level).description,
             topics=graph.topics_for(skill_id, level),
             banked_prompts=tuple(banked),
         )

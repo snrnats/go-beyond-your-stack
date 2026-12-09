@@ -37,8 +37,10 @@ TOPICS = (
     Topic("ts-why", skill=2, level=1, order=1, title="Why TypeScript", minutes=15, summary="Types"),
     Topic("ts-types", skill=2, level=1, order=2, title="Basic types", minutes=20),
 )
-WITH_TOPICS = GenerationRequest("TypeScript", level=1, level_name="Aware", topics=TOPICS)
-NO_TOPICS = GenerationRequest("Docker", level=3, level_name="Proficient")
+WITH_TOPICS = GenerationRequest(
+    "TypeScript", level=1, level_name="Basic", level_description="Knows the basics.", topics=TOPICS
+)
+NO_TOPICS = GenerationRequest("Docker", level=3, level_name="Advanced")
 MC_DRAFTS = {"questions": [multiple_choice_draft("What is a type?")]}
 EB_DRAFTS = {"questions": [explain_back_draft("Why use types?")]}
 OPTIONS = ["A sorted array", RIGHT, "A linked list", "A stack"]
@@ -76,7 +78,8 @@ async def test_the_generator_writes_from_the_increments_topics_v2():
         "Write 3 questions for this skill increment.\n"
         "\n"
         "Skill: TypeScript\n"
-        "Level to reach: 1 (Aware)\n"
+        "Level to reach: 1 (Basic)\n"
+        "What a developer at this level can do: Knows the basics.\n"
         "\n"
         "Topics that lead to this level; write the questions from them:\n"
         "- Why TypeScript: Types\n"
@@ -93,7 +96,7 @@ async def test_with_no_topics_the_generator_writes_from_the_skill_and_the_level_
         "Write 1 question for this skill increment.\n"
         "\n"
         "Skill: Docker\n"
-        "Level to reach: 3 (Proficient)\n"
+        "Level to reach: 3 (Advanced)\n"
         "\n"
         "No topics are curated for this increment: write the questions from the skill and the"
         " level alone."
@@ -103,7 +106,7 @@ async def test_with_no_topics_the_generator_writes_from_the_skill_and_the_level_
 async def test_the_generator_is_told_the_banked_prompts_and_not_to_repeat_them_v2():
     model, calls = scripted(MC_DRAFTS)
     banked = ("What does `tsc` do?", "Why does an index slow down writes?")
-    request = GenerationRequest("TypeScript", 1, "Aware", TOPICS, banked_prompts=banked)
+    request = GenerationRequest("TypeScript", 1, "Basic", topics=TOPICS, banked_prompts=banked)
 
     await made(make_multiple_choice_generator, model)(request, 2)
 

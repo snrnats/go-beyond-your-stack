@@ -1,6 +1,7 @@
 import os
 from collections.abc import Generator, Iterator
 from contextlib import contextmanager
+from copy import deepcopy
 from pathlib import Path
 from uuid import uuid4
 
@@ -15,6 +16,7 @@ from sqlalchemy.pool import NullPool
 from go_beyond_your_stack.settings import Settings
 from go_beyond_your_stack.skill_graph.graph import SkillGraph
 from go_beyond_your_stack.skill_graph.loader import parse_skill_graph
+from tests.skill_graph_levels import LEVELS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,7 +96,7 @@ def graph_data() -> dict:
     """A small valid Skill Graph file (fresh per test): JavaScript, TypeScript and Node.js."""
     return {
         "version": "tiny-1",
-        "levels": {"0": "None", "1": "Aware", "2": "Working", "3": "Proficient", "4": "Expert"},
+        "levels": deepcopy(LEVELS),
         "nodes": [
             {"id": 1, "name": "JavaScript"},
             {"id": 2, "name": "TypeScript"},

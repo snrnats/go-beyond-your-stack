@@ -1,16 +1,13 @@
+from tests.skill_graph_levels import LEVELS
+
+
 def test_skill_graph_returns_the_public_contract(client):
     response = client.get("/skill-graph")
 
     assert response.status_code == 200
     assert response.json() == {
         "version": "tiny-1",
-        "levels": [
-            {"level": 0, "name": "None"},
-            {"level": 1, "name": "Aware"},
-            {"level": 2, "name": "Working"},
-            {"level": 3, "name": "Proficient"},
-            {"level": 4, "name": "Expert"},
-        ],
+        "levels": [{"level": int(number), **level} for number, level in LEVELS.items()],
         "skills": [
             {"id": 1, "name": "JavaScript"},
             {"id": 2, "name": "TypeScript"},

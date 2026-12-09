@@ -151,6 +151,8 @@ def test_integrity_problem_is_reported(graph_data, mutate: Mutation, expected: s
         pytest.param(lambda g: g["goalTemplates"][0].update(kind="team"), "goalTemplates[0].kind"),
         pytest.param(lambda g: g["goalTemplates"][0].update(target=[]), "goalTemplates[0].target"),
         pytest.param(lambda g: g["nodes"][0].pop("name"), "nodes[0].name"),
+        pytest.param(lambda g: g["levels"]["2"].pop("description"), "levels.2.description"),
+        pytest.param(lambda g: g["levels"].update({"3": "Advanced"}), "levels.3"),
         pytest.param(lambda g: g.pop("version"), "version"),
     ],
 )
@@ -180,7 +182,7 @@ def test_a_document_that_is_not_an_object_is_rejected():
 def test_prerequisites_that_point_to_lower_ids_never_form_a_cycle(edges):
     data = {
         "version": "v",
-        "levels": {str(n): str(n) for n in range(5)},
+        "levels": {str(n): {"name": str(n), "description": str(n)} for n in range(5)},
         "nodes": [{"id": n, "name": f"S{n}"} for n in range(1, 9)],
         "prerequisites": [
             {"skill": skill, "requires": requires, "minLevel": 1}
